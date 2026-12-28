@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Cổng Tra Cứu Điểm - Trường Trí Đức CS1</title>
+  <meta name="theme-color" content="#1262a8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trí Đức CS1" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #1262a8;
+      --primary-bright: #1a9bd7;
+      --primary-light: #e6f4fc;
+      --brand-red: #d91e26;
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dce5f0;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b91c1c;
+      --warn-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-size: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 18px 14px 44px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    /* Adaptive visibility: Desktop (landscape) vs Mobile (portrait) */
+    .desktop-only { display: block; }
+    .mobile-only { display: none; }
+
+    /* ===== LOGIN CARD ===== */
+    .login-card {
+      max-width: 520px;
+      margin: 22px auto;
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 12px 34px rgba(18, 98, 168, 0.12);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .login-banner {
+      background: #ffffff;
+      padding: 24px 22px 18px;
+      text-align: center;
+      border-bottom: 3px solid var(--primary-bright);
+      position: relative;
+    }
+
+    .login-banner::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -3px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-bright) 0%, var(--primary) 65%, var(--brand-red) 100%);
+    }
+
+    .brand-logo {
+      width: 94px;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .login-banner .school {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .login-banner h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--brand-red);
+      margin-bottom: 2px;
+    }
+
+    .login-banner p { font-size: 15px; color: var(--muted); }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 14px 18px 0;
+      background: #f8fbfe;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .role-tab {
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      padding: 10px 6px;
+      border-radius: 10px 10px 0 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .role-tab:hover { color: var(--primary); }
+    .role-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--border);
+      box-shadow: 0 -2px 8px rgba(18, 98, 168, 0.06);
+      position: relative;
+      top: 1px;
+    }
+
+    .login-body { padding: 20px 22px 24px; }
+
+    .role-desc {
+      font-size: 14.5px;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 9px 12px;
+      border-radius: 9px;
+      margin-bottom: 16px;
+    }
+
+    .field { margin-bottom: 15px; }
+    .field label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 18px; /* Tránh tự zoom trên iPhone */
+      background: #fff;
+    }
+
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary-bright);
+      box-shadow: 0 0 0 3px rgba(26, 155, 215, 0.18);
+    }
+
+    .hint { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+      min-height: 44px;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { width: 100%; background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #0e528d; }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      font-size: 15.5px;
+      min-height: 40px;
+    }
+
+    .btn-link {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-link:hover { background: #cde8fa; }
+
+    .alert-error {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .demo-bar {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fbfe;
+      border: 1px dashed #93c5fd;
+      border-radius: 10px;
+      display: none;
+    }
+    .demo-bar .demo-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .demo-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .demo-btns button {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .privacy-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ===== SHARED VIEWS ===== */
+    .view-section { display: none; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-select, .search-input {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 16px;
+      background: #fff;
+      min-height: 40px;
+    }
+
+    .sheet-card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .brand-header {
+      background: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--primary-bright);
+    }
+
+    .brand-header-left { display: flex; align-items: center; gap: 14px; }
+    .brand-header img { width: 54px; height: auto; flex-shrink: 0; }
+    .brand-header .sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .brand-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--brand-red);
+      line-height: 1.25;
+    }
+
+    .role-pill {
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sheet-body { padding: 22px 24px; }
+
+    /* Profile Top */
+    .profile-top {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    .photo-box {
+      width: 150px;
+      height: 200px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14.5px;
+      padding: 8px;
+    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .student-name {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 18px;
+    }
+    .info-item { border-bottom: 1px dashed var(--border); padding-bottom: 6px; font-size: 16px; }
+    .info-item .k { color: var(--muted); font-size: 14px; display: block; }
+    .info-item .v { font-weight: 600; color: var(--text); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: #f8fbfe;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 10px;
+      text-align: center;
+    }
+    .kpi-card .label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+    .kpi-card .val { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .kpi-card .val.up { color: var(--good); }
+    .kpi-card .val.down { color: var(--warn); }
+
+    /* Section Title */
+    .section-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 22px 0 11px;
+      padding-left: 10px;
+      border-left: 4px solid var(--brand-red);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Desktop Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td {
+      padding: 9px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    th { background: #eef5fc; color: var(--primary); font-weight: 700; font-size: 14px; }
+    td.left { text-align: left; }
+    td.text-col { text-align: left; white-space: normal; min-width: 150px; line-height: 1.4; font-size: 14.5px; }
+    td.comment-col { text-align: left; white-space: normal; min-width: 210px; line-height: 1.45; font-size: 14.5px; }
+    tbody tr:hover { background: #f8fbfe; }
+    tr:last-child td { border-bottom: none; }
+    tr.avg-row td, tr.total-row td {
+      background: #e6f4fc !important;
+      font-weight: 800;
+      color: var(--primary);
+      border-top: 2px solid #93c5fd;
+    }
+
+    .score-low {
+      background: var(--warn-bg);
+      color: var(--warn);
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 6px;
+      display: inline-block;
+    }
+    .score-high {
+      background: var(--good-bg);
+      color: var(--good);
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 2px 6px;
+      display: inline-block;
+    }
+    .tb-cell { font-weight: 800; color: var(--primary); }
+    .diff-up { color: var(--good); font-weight: 700; }
+    .diff-down { color: var(--warn); font-weight: 700; }
+    .pill-weak { color: var(--warn); font-weight: 600; }
+    .pill-strong { color: var(--good); font-weight: 600; }
+
+    /* ===== MOBILE PORTRAIT CARDS (KHUNG ĐỨNG ĐIỆN THOẠI) ===== */
+    .m-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .m-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      box-shadow: 0 2px 8px rgba(18, 98, 168, 0.05);
+    }
+
+    .m-card.m-card-highlight {
+      background: #eff7fd;
+      border-color: #93c5fd;
+    }
+
+    .m-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .m-card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .m-card-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .m-card-score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .m-card-tb {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .m-card-diff {
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    .m-score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .m-score-chip {
+      background: #f8fafc;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      padding: 6px 6px;
+      text-align: center;
+    }
+
+    .m-score-chip .sub-name {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .m-score-chip .sub-val {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .m-score-chip.low { background: var(--warn-bg); border-color: #fecaca; }
+    .m-score-chip.low .sub-val { color: var(--warn); }
+    .m-score-chip.high { background: var(--good-bg); border-color: #bbf7d0; }
+    .m-score-chip.high .sub-val { color: var(--good); }
+
+    .m-note-row {
+      font-size: 14.5px;
+      line-height: 1.45;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .m-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .m-action-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bae0f7;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Chart & Comment Box */
+    .chart-box {
+      background: #f8fbfe;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .chart-box svg { width: 100%; height: 190px; display: block; }
+
+    .comment-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-size: 16px;
+    }
+    .comment-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tag-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 15px;
+    }
+    .tag-box strong { display: block; margin-bottom: 3px; font-size: 14px; }
+    .tag-good strong { color: var(--good); }
+    .tag-warn strong { color: var(--warn); }
+
+    /* ===== RESPONSIVE SWITCH FOR PORTRAIT MOBILE (<= 768px) ===== */
+    @media (max-width: 768px) {
+      body { padding: 10px 8px 34px; }
+
+      .desktop-only { display: none !important; }
+      .mobile-only { display: block !important; }
+
+      .login-card { margin: 6px auto; border-radius: 14px; }
+      .login-banner { padding: 18px 14px 14px; }
+      .brand-logo { width: 76px; margin-bottom: 8px; }
+      .login-banner h1 { font-size: 20px; }
+      .role-tabs { padding: 10px 10px 0; gap: 4px; }
+      .role-tab { font-size: 14px; padding: 9px 4px; }
+      .login-body { padding: 16px 14px 20px; }
+
+      .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .toolbar-left, .toolbar-right { width: 100%; display: grid; grid-template-columns: 1fr; gap: 8px; }
+      .toolbar .btn-outline, .filter-select, .search-input { width: 100%; }
+
+      .sheet-card { border-radius: 14px; }
+      .brand-header { padding: 13px 14px; gap: 10px; }
+      .brand-header img { width: 44px; }
+      .brand-header h2 { font-size: 17.5px; }
+      .brand-header .sub { font-size: 12.5px; }
+      .role-pill { font-size: 13px; padding: 4px 10px; }
+      .sheet-body { padding: 14px 12px 18px; }
+
+      .profile-top { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 14px; }
+      .photo-box { width: 126px; height: 168px; }
+      .student-name { font-size: 22px; }
+      .badges { justify-content: center; gap: 6px; }
+      .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: left; width: 100%; gap: 8px 12px; }
+      .info-item { font-size: 15px; }
+
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+      .kpi-card { padding: 11px 8px; }
+      .kpi-card .val { font-size: 21px; }
+
+      .section-title { font-size: 15.5px; margin: 18px 0 10px; }
+      .comment-meta { grid-template-columns: 1fr; }
+      .chart-box { padding: 10px 8px; }
+      .chart-box svg { height: 170px; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .desktop-only { display: block !important; }
+      .mobile-only { display: none !important; }
+      .toolbar, .no-print { display: none !important; }
+      .sheet-card { box-shadow: none; border: none; }
+      .table-wrap { overflow: visible; }
+    }
+
+    /* ===== UNIVERSITY READINESS CARD (THPT) ===== */
+    .uni-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .uni-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .uni-school { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .uni-major { font-size: 15.5px; color: var(--text); font-weight: 600; margin-top: 2px; }
+    .uni-meta { font-size: 14.5px; color: var(--muted); margin-top: 2px; }
+
+    .tier-badge {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tier-dat { background: #dcfce7; color: #15803d; }
+    .tier-khathi { background: #dbeafe; color: #1d4ed8; }
+    .tier-tangtoc { background: #fef3c7; color: #b45309; }
+    .tier-nguyco { background: #fee2e2; color: #b91c1c; }
+    .tier-chuaco { background: #f1f5f9; color: #475569; }
+
+    .uni-progress-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .uni-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+      font-size: 15.5px;
+    }
+    .uni-pct { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .uni-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .uni-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .fill-dat { background: #16a34a; }
+    .fill-khathi { background: #2563eb; }
+    .fill-tangtoc { background: #d97706; }
+    .fill-nguyco { background: #dc2626; }
+
+    .uni-sub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .uni-sub-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 14.5px;
+    }
+    .uni-sub-item .s-name { font-weight: 700; color: var(--text); }
+    .uni-sub-item .s-score { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .uni-sub-item .s-gap { font-size: 13.5px; }
+
+    .uni-method-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 10px 0;
+      font-size: 14.5px;
+      color: #0c4a6e;
+      line-height: 1.45;
+    }
+    .uni-comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .uni-comp-item {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .uni-comp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .uni-comp-name { font-size: 14px; font-weight: 700; color: #1e3a8a; }
+    .uni-comp-weight {
+      font-size: 13px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .uni-comp-raw { font-size: 13.5px; color: #475569; margin-bottom: 3px; }
+    .uni-comp-contrib { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .btn-cv-inline {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-cv-inline:hover {
+      background: #dbeafe;
+    }
+    .uni-advice {
+      background: #f0f9ff;
+      border-left: 4px solid var(--primary-bright);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+        /* ===== BGH VISUAL CHARTS GRID ===== */
+    .bgh-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 14px 0 22px;
+    }
+    .bgh-chart-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .bgh-chart-card.full-span {
+      grid-column: 1 / -1;
+    }
+    .bgh-chart-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bgh-chart-sub {
+      font-size: 13.5px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+    .bgh-chart-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .donut-svg-wrap {
+      flex: 0 0 180px;
+      max-width: 190px;
+      margin: 0 auto;
+    }
+    .donut-legend {
+      flex: 1 1 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .donut-leg-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      font-size: 14px;
+    }
+    .donut-leg-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .donut-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .donut-leg-val {
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    @media (max-width: 860px) {
+      .bgh-charts-grid { grid-template-columns: 1fr; gap: 12px; }
+      .bgh-chart-card { padding: 13px 14px; }
+    }
+            .bgh-tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+    }
+    .bgh-tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+    .bgh-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: #0f172a;
+    }
+    .bgh-tab-btn.active {
+      background: linear-gradient(135deg, #1262a8, #1a9bd7);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(18, 98, 168, 0.25);
+    }
+    @media (max-width: 720px) {
+      .bgh-tabs-bar { grid-template-columns: 1fr; gap: 6px; }
+      .bgh-tab-btn { font-size: 14.5px; padding: 10px 12px; }
+    }
+    .bgh-uni-grade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .bgh-uni-grade-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .bgh-uni-g-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .bgh-uni-g-title { font-size: 16px; font-weight: 800; color: #0f172a; }
+    .bgh-uni-g-pct { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .bgh-uni-g-sub { font-size: 13px; color: #64748b; margin-bottom: 10px; }
+    .uni-stack-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #f1f5f9;
+      margin-bottom: 10px;
+    }
+    .uni-g-rows {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      font-size: 13.5px;
+    }
+    .uni-g-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 5px 8px;
+      border-radius: 7px;
+    }
+    @media (max-width: 960px) {
+      .bgh-uni-grade-grid { grid-template-columns: 1fr; gap: 10px; }
+    }
+    .bgh-uni-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 768px) {
+      .uni-card { padding: 13px 12px; }
+      .uni-school { font-size: 17px; }
+      .bgh-uni-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    }
+
+
+        .pass-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pass-input-wrap input {
+      padding-right: 44px;
+    }
+    .pass-eye-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 17px;
+      padding: 4px 6px;
+      color: #64748b;
+    }
+    .change-pass-panel {
+      display: none;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .change-pass-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .change-pass-grid input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      background: #fff;
+    }
+    .cp-msg {
+      margin-top: 10px;
+      font-size: 14.5px;
+      font-weight: 600;
+      display: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .cp-msg.ok { display: block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .cp-msg.err { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    @media (max-width: 760px) {
+      .change-pass-grid { grid-template-columns: 1fr; }
+    }
+    .gvcn-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      background: #f8fbfe;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .gvcn-filter-bar select {
+      padding: 8px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15.5px;
+      background: #fff;
+      color: var(--text);
+      min-height: 38px;
+    }
+    .gvcn-filter-count {
+      margin-left: auto;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    @media (max-width: 768px) {
+      .gvcn-filter-bar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .gvcn-filter-bar select { width: 100%; font-size: 16.5px; }
+      .gvcn-filter-count { margin-left: 0; }
+    }
+
+    .dgnl-card {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+      border: 1.5px solid #bae6fd;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .dgnl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .dgnl-score-big {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+    .dgnl-meta {
+      font-size: 14.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .dgnl-parts-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .dgnl-part-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 8px;
+      text-align: center;
+    }
+    .dgnl-part-box .p-name { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+    .dgnl-part-box .p-val { font-size: 17px; font-weight: 800; color: var(--text); }
+    .dgnl-part-box .p-max { font-size: 13px; color: var(--muted); }
+    .dgnl-part-bar {
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .dgnl-part-fill { height: 100%; background: var(--primary-bright); border-radius: 99px; }
+    .dgnl-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: #fff;
+      border-left: 3px solid var(--primary);
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    @media (max-width: 768px) {
+      .dgnl-parts-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* === Chứng chỉ Tiếng Anh & Thành tích nổi bật === */
+    .profile-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hl-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hl-card.hl-cert {
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+      border-color: #bae6fd;
+    }
+    .hl-card.hl-award {
+      background: linear-gradient(135deg, #fffbeb 0%, #fefce8 100%);
+      border-color: #fde68a;
+    }
+    .hl-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hl-cert .hl-title { color: #0369a1; }
+    .hl-award .hl-title { color: #b45309; }
+    .cert-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .cert-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .cert-pill.cert-ielts {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .cert-pill.cert-pet {
+      background: #eef2ff;
+      color: #3730a3;
+      border-color: #c7d2fe;
+    }
+    .cert-pill.cert-ket {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .cert-pill.cert-flyers {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    .hl-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+      color: #78350f;
+      line-height: 1.5;
+    }
+    .hl-text {
+      font-size: 14.5px;
+      color: #78350f;
+      line-height: 1.5;
+      font-weight: 600;
+    }
+    .hl-empty {
+      font-size: 14px;
+      color: #94a3b8;
+      font-style: italic;
+    }
+    @media (max-width: 720px) {
+      .profile-highlights {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* === PWA Banners (Zalo / Install App / Config) === */
+    .pwa-banner {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto 12px auto;
+      padding: 11px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .pwa-banner.show { display: flex; }
+    .pwa-banner-zalo {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+    }
+    .pwa-banner-install {
+      background: linear-gradient(135deg, #0f2b46 0%, #1262a8 100%);
+      color: #ffffff;
+    }
+    .pwa-banner-config {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+    .pwa-btn-install {
+      background: #ffffff;
+      color: #0f2b46;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pwa-btn-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.8;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="pwaConfigBanner" class="pwa-banner pwa-banner-config no-print">
+    <div><strong>⚠️ Chưa gắn link API Apps Script:</strong> Vui lòng mở file <code>index.html</code>, tìm dòng <code>GAS_API_URL</code> và dán đường link <code>/exec</code> của Apps Script vào.</div>
+  </div>
+  <div id="pwaZaloBanner" class="pwa-banner pwa-banner-zalo no-print">
+    <div><strong>📱 Đang mở trong Zalo / Facebook:</strong> Để cài biểu tượng App ra màn hình chính, bấm dấu <strong>⋯</strong> góc trên phải → chọn <strong>Mở bằng trình duyệt (Safari / Chrome)</strong>.</div>
+    <button type="button" class="pwa-btn-close" onclick="this.parentElement.classList.remove('show')" aria-label="Đóng">✕</button>
+  </div>
+  <div id="pwaInstallBanner" class="pwa-banner pwa-banner-install no-print">
+    <div id="pwaInstallText">📲 Cài <strong>Trí Đức CS1</strong> ra màn hình chính để mở nhanh toàn màn hình như ứng dụng!</div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="pwaInstallBtn" type="button" class="pwa-btn-install" style="display:none;">Cài đặt ngay</button>
+      <button type="button" class="pwa-btn-close" onclick="dismissPwaBanner()" aria-label="Đóng">✕</button>
+    </div>
+  </div>
+  <div class="container">
+    <!-- ==================== 0. MÀN HÌNH CHỌN VAI TRÒ & ĐĂNG NHẬP ==================== -->
+    <div id="loginView" class="login-card">
+      <div class="login-banner">
+        <img class="brand-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJcAAACgCAMAAAA2Pg5eAAAAwFBMVEX+/v4AAAD////sHCTrCBASnNrsExvI5/an2fHtIyv///8qpt3////////////719dQtuP//v76ycnwSU3yZ2r95+f4p6hzxOj////uNTv1h4nxVlr0dnkboNv5trf2l5mW0u46rOC64fSGzOvyXGFjvebvPELd8PlAr+H1foD3nqD94N/6v8D6wL8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtTEPIAAAAMHRSTlP9AAX/////////b/8s0VH//6////////+P////////////////////////////AACur/sYAAASxUlEQVR42s1ciZbiOg41wZUQsidkIexQUFXvzfz/740l2Y4D2YDqOe3Tpwuy2NeSrM0ybPZysywL//jLKgkCRi1IqmXoW8b91xp7C5QVVgnraEGyRGyvI2MvooL/lp2YNLYqtF5Hxl5EZYV3oBxsX3fQ/FeRvYALUC2DBtCijGPP83bQPO8Ul5dzAy8JX0PGXiBWg8o5Xk+7j8fmxeX5PWTseWKFCtUx9gjFt6DRcSHa8Xgp45O8qqElPr73B3GJeftSrpzSI8ocz/cSD5zFm6eLvFJZzwJjTxJrSQOdY2DfSZPEEbS6XATRzg5d+FogNK+UK8B/kpfsKVgWEcuJxZC7eIFfgDgg7tTw4xHBfR2/AZmkWfUcL9kzPAxpiHIHhHBwaAFEcPLrnoveFUEvYAIe4U+e4iV7Ahbx8Cz4s0NUglXxxelUqufS8+QzAlmsefnruASsioj1sfuIYcSj5/WAUiLoxWd8TpMsnA6MTYVFovUlpu8dcbTTgo210oMZfF3FVMongbGnYAEPYSjn5I2jIlEEQAtvJ3m5nAqMTWQiwlrIiZe7C5vYvmKYgXMSSuXrGWDsCdk6CliCh4737bDpbYEkiz92nvMEKyfh0rB2CyDahT3XYu8L1wsBm7Yq2RRYoWSiJ9bX5ePMnm3lzoEXdx6ycpIfyybA8iUs6P3qOez5dvxYILAT6rEpwNiEpQj+gyOcqzOwhL3UFgCslBq2mv0GLhIu4WYtgFrsxXaG14XyKyfKPpsmXNcPkPbyZVgATAjAN85uCifZJC4ekQPHXcd4h7TjYrHvYuWXUDEk++OcZFO4CN2J/z+6RN7lq83WvBBl24xvO60SgCMRG1UWbIRcuBaFXAiZ7zQ9uTvnNs+ihlRzm9v2qlOPXVH2oZvkTVxofxYornHcNVbKV4Xt2q4CduDz+Xrv3jplDNSy9+FNEX02gVwn6GrRLfMF/ye35wJYLr+KzxnL5nm3SVKTBNF/AxeSSwi9sIpet5r/4emeu3OXZyhbc2guW/GU9XEy/kDRHyEYG9f03odQ02Xcvfw3PK8FLgHsIL5ltvg4t6OCF92PC5PhEMGSd3BVRK6FUPdf3QO5a7axgUj2mjGgHEAsos4FKdol1gQbXpJsMPwh6RLkisvucSK+Yi4xT5Bow/GjuGZnPepVLGoHdfSIDmNjqn4B0uX0KfoCaDNXaAjh3L71CT7E6Egw9CuGgLExqcdOymsPrhWPDpzg2FlqzyUwIXP7PoI5MNXFmOSzMTZ6IKW9zs3aVcwzcLl8n/K6zxeLoc94TPLZCBuPoOqPJzYmXi16DQkYiEQ5zkg2ykaQ+mPPIAdepPwRl1ibmR31edVH4VuMMpINsDHQbOxREiyT2usO1xyk7h/Wryq8j+vIimTDShVntujRqSwX3Frbj/RyeZ3zzQAjr8AFFryGC8TrAjqwT3kJNh6UlmjTCzSF3aMpmAjURWjlDAsYG1b2Mayc03kCG1u4hCk6oGHqatdSmA8UMP8lXIkUry+vdzUabHTtTTp3TUb2rchjLMV2KPhmg2LveELZL/q0xA/oKU0inqW8+QZ6Le0XMOTDkOCzQa2KYn/pEfvcddmnQsLXdZoXq3mjWvd81a/ySxT85BVcPgWzDshDj9TXuV6MtXLubSVtbN1nI4W8XlCzBq/gksuxX6uu7Xwrpd6QcQWMCyes7tWstCCD/gU5jAsNRk8CruDbXFHL0FWRYuynsFDdBIsvYLqHFUU/riXiEmJwcvrI9aNcibTlYjQ6v9s7LEsQ3PMbuK6wbLqdiZr/aOly23RUfg9zu41kqRXY7+OK5s1itFtR2X/MJdlpjIQ3N6pYX8W14cVeW+y1eWevlZibbzrjjz+I68A/c1cr0XnUYrCrCLb6t33r1/hIcv9oHoUlTDNtDd2WQlgb1w+HLmv0ntxrPREvHjW9nR4am9MiWG3YIptH2w6tj3pi57yB64huzr1ejVx+i9je1a7E3HaVpjg0PsUc0inF/BFYDI6O96pe1XaovLdD6WrN+WeUfzaksee1IFm+3zRCb9sHVty4nW3vtat3lh5+8Krddnrsdl5kXKh7k5fcXkUCSyNbbhRl4mKHUyF4cH3dboOf8+WJ0Pjc6ecUa+7uU9fWLlfLL3T5RriMfJP+tp8j/cITBAg9fmFt8zpdN/7qxsDFV4JY6/2IXxi+4Uefeg03S288+++tMx7a7gW0HjdHLEcZqL3mR0tHp0PwDRvtCkl7jGu3B24XfS95Z+r21bjDV4Lf60iD3ncPUpE2uPhK+GUpY0Nu9IjYD8XbMq69DqQnhPjb861rt3DZ2Qr0GxtMUJSvxrVSwK6o8Qd20Pb2fOO2cK03PMv7XxDSuhgVr9G8CXaxGNrn2Nvu2sTlrgdhUbj9Vt5E5pmuvUlfTbEWLns9AAujmPH0xHhergQT2ReqKQ/VxKVS5v1B2pGcifBlXCGtyMug5CuXS8tXOrhFKmb4jatxeH+Uje5ZUSJzkGCgxxQuXrARcmHG9o28r/QNqZuRbdq1TfbR7c1fNuSSaV//DVyW3oa5nAbHi4iPbm/6Ui7GHZLr8t6+glRh1JF3HBxRGB6kVzRcGVDKaY7u9I3sW1m0zSe4eP4Y3o/dCKdmTLiOntptGt3oG9vnq2hJxqOin9tZJGL/QS6K2N/xaDH67+EigpUk+uUwJ2/pPB9eixe1xfruvqhcksyDWhHnY7hWqN4fhoUrRi6Wk2o7pu27nz9233JLf4iVI0VXwMmdN616aLxOwZecvMJsXyk2kTIPO4XeDnt4v05BczJGZXHp24acUAnjYCfHiaVDE+pgqPbLwxqry855C1Y5tQZsQt0QrUnH21Hxz/kFWFjQdJW1E8nsV+qZlIiddwhs8XF8GhZWG8USVvBLdVZaxAAYlsvFz6GiFwSsbza6TftkfWEDDGvyJhY9Sh7iZE6qitX/vTo+XWzleNT7cTrJzh6kjZuCTP8X6x6bysevk6yRvY4YJcXCGN2Q8vkC1sl1tbLcV9XIihHLCahKWeW9Oz5FrafqkJfSV5EkgzrjITk7ngg5VHlTYekzBdJP1JPLcnIsckdETqnqxh8odRSgkUQXrPKmum3rD9Rtkx4LNMkIGTuXJ+90PZ4do8z9ArXvVNJ9wSedF84sPHkuoFK+AZ6ScFS9/QmOA4jm4bGAy1nVusNTkqDhcwcWnj1HIQ+dfOGYnjyZABecs2iO0xTgw2GFj++FPnry585R0CGdSsn1N52FKY93ptw5X2J5JkWiCsLZHz13QiRTJ2JAuPBEzk7w7lqWl8ulxCNO8giRPjUAkvVnz+kQyWbNGTBHkObxYBMsBU3E6oXTQ6+dA2shwxV4jb89j4Q+Li8Lg7GvnlB76TwfDOQbR9T6WvL6ib4Xzz/ikT6/GoKWLP3Z//ecoUYGVOvEluDZx3dOjL6MqxnV8sNllSRJEARJUv3OMdZ3cMnBremX/3+4FIi79n6nv4DrjzTWOV+acy8demnTR7q7SxN6ZL26uIsb8sT2vWXq+NhaHdas741Z17KFrwyU93IZtpu4gGeOl2bDdYb/fOOq4YO2b+hXZjSEvmY+BpjVQXBc0NWSRmHy5Nlj8/3HI9lLq3GotaVRs7W0q/HwTtI+PW18gUDk7sx1UIXAx+SZGDUAC3R3TaYb7vEaY1cDPVrNOWJzrsx6LngOVGBkXFK4glcyKks9m1w0fZXB7PebbbutZBa+zlbQPjdZtvnc7ulQEhB4RTc2sEMVKPkKoC5tQzfEG+Lj9qDy0/sb3vjMqGd8P2vKnaLD53pu27abbfcALkBcBb9vst6ngIoEztfZGk6XUNkUCku9csV1+3N7hyv/2Yjn+HydZTcXPtkZbctEqwx7osmxg3jfXqnsdb6ac+4K4qxu4g3KtVtY6lNEUZ4fbNfeCGJGqbtqKl7c+RpftV0X0+A+EX7LXVmOlig+JrJgTm165MVN9Kg3lN25a++NzS5d67QXGN1/iIdphlVIAeGyVeWWzHRvDFyqXCmzCcjSUntV8uFQ4fJlIt9tyvo2Ylqqam1tmwVs/9F1KLCttG72I26wZVIRLvcO1wrewZ9xAFw3tZWNuywVLSDxlXrW2T+5slbixj/tjaM2rgQfSxWuHLahjW2SVYZybzWZ5AYXLoxwBnKhcRUSyJIIo3AtTb26lLiAdUmi9iYllRSuGW47parITwgEfaxCVChb7NXUXw0u0iyQIscNKUUvPIQg2NbC1RgRyzJxEfzc1XtsChclRlP+ow5s0eVwRqqRaMIsvwfXctbGlcnKJKtNr9CkV2jg8knTCQmTHNO4JL1qWV7nYn1igLZb0wSeqsAuGbjAUiXhrE2vmttanKbhminyyYl146qV2KJ9DxVNlD9hGbiWRuUQ4TrUG57tddZ2ENdW48KvPyO4tno5ob0OJU2U/+WbuJSbpHFtuOIm5hmewbXVwjGCy7IaF8iS/ioN1dDLuqMXKsut3HCajEsvg+0IH9eGdpae4URcoPtI+UynFxkAmNG+cz3WTRluJGesvNUeelkGLps4qMiNeawWLquXXr4sl3ZZh/7aS6MQqTN3iezFB8/RYsYO+x29rJmp711l9qQHNroew1BpvbpR/UC5akmLv9CmikZIfEEtchFDopf0QbWesOTaMHEBvXG6QYhyo3AZP8MhejVwKa2pq5Qbg07ynqr6YPexuiGUuKTNUC4CICf3E2oP1npetCYDZbdX7f0eUqSrtt1ujrhC8Ycu3YmaYm8sCrnbsA+YkWkuWq6Lr2YjcaEgbI3DHUqPq8IR2Y2BK9oIjysi/xNJLzhGa6AgElWh9ED0gQdB4hqxN56TcLHE0FEuhQi6yqMfqAlCFxKrcGw5Yh4B+db4cKBxBdofKop9UWc2n1PxajgjFwS8HuG4boS3uSJtGNBUwJvaFmm6P3zydUMvwCX8WNcFI7pvcMEL4opNAgMOifTm1jbdgBUemJWl+Q1voNPrZnWkTG1IzrQt/WH3INkiubKZqzs0kyXTPxKSRsJn/TeK0pyUCeCK4GIkr+G3lEaKZEulgFELZDd4J4qMWExFg+lhu/pc1cQAbdOgw+JH3FB3hN1GJiwfQpzHcKy3VTpQ7gz54NeZOm8Gkv0db4UQb1v+Qwi7FJf8qYFl6KsWdoa1lrx7F98FPt2w/IfAzwe9Gr4U9v3JFoA/EbK/sAk+Bn8jroAc18Vf1VRUq36z7m9phOvv5OOM+X8jLl/4OX7zI5LKVzCR99wLev4+fAuCJ/sTcQfoL1C6VSv710rB+kErAadbolSgutd6zbAfyV0e2NDW5juVWoiUccY4rWpbFTMJ63dlBrUT1M77teuX782N7K9FveSxPxhC5n1DSoxtZRItNJPWZGzr7bbIW/eAIPu9OhyTkp+vaFypDuuUtew6WXbsj8aqHvpLVJ6cnq3RzUDnzPQ/YeJRRp5J0dQFki/r8sjIZIVt77CeU34vbzmOgDjfkD9TNzkqoz9FQqYioUOa1jJgaFE3d/lGOGxb27hH/axldmiPQYF+C+cpgqI6TYuM33JdZiL7u/GswLG2TP38iuzPbuGCSxmFeAW/taSI3PWVcrK1RBj9IK7NfXZur853bHD0Sr6FaSTpWaYUVvoU4vTgulFwkmeZSXaKH1U5fQZDBeO4lgjnoOum8+Yt8Gd1Du6Ary0HcamsSDsfD1L/T/vYWxtX3oUrwZPdudRJG5kLs3SMupF38jk8lPTiwqjYhXwwLR9VdEQc+cG4RS/vZQsX5cSzNq4AYnzMRfoYrNSyS+qPvluaScE9Lp2f8Ck4yiDxjUntysS1RY5YQUu7qX4oVrDtblyhhTh+WrhkfyEKdRcunc9RSjBP6zUH0gZKGTTzo5gtV9WBqh+KMQ4d9LphiQLiuKcX4qwUjntcQRjCZpfwo0G4tzLczWg2Kp/TSrNv+P4eV7986QRzpt+yZLpEnRygFXUvX8rBZw3dW9Kg16NaPzTWxPW4UgmHtBlcQVY5/LpJZ9/jEhCIj2uZH8j06jH0F51SWqH2rKbpLxHyY4fRjcTAeKuWZ8QKGwH63bgqJjM5/PNQ1DekW9DW90Lo6uKQccx/+GO4pPE6iED/UGxlCtMUDMhGbIvDisukV3t9f36K6BYozMg2F7g/ZeORRWMDI6G0BdzDn0RLTGb14KLQfo8dunXbDUH/p4aVzymB4rfsEDZuEy6ZzEmLwojOzeJ7Fu2LImJGOb8lkypKgnMzP6f2R3WHibH7Tgka0V/6uKWaR9G/8A9eStj9PqtZnWjd+Uv+o78UNLsjVrs62HQMmz34ZJo/B3m51k5uuzrRKI+jWrz7oSulcc2C2VaHS6t1x3Blg3DWMxWxvCjPZIVJwNTvid+Xx2FlUJC0avFgA0C0EH89PUkq/674QOZJ5UZ9qz/5a91Qg/XQn2wC8P8AI6Ve43qUc48AAAAASUVORK5CYII=" alt="Logo Trường Trí Đức" />
+        <div class="school">Trường TH, THCS &amp; THPT Trí Đức – Cơ sở 1</div>
+        <h1>Cổng Tra Cứu Kết Quả Học Tập</h1>
+        <p>Năm học 2026 – 2027</p>
+      </div>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" data-role="parent" onclick="switchRole('parent')">👨‍👩‍👧 PH / HS</button>
+        <button type="button" class="role-tab" data-role="gvcn" onclick="switchRole('gvcn')">👩‍🏫 GVCN</button>
+        <button type="button" class="role-tab" data-role="bgh" onclick="switchRole('bgh')">🏫 BGH</button>
+      </div>
+
+      <div class="login-body">
+        <div id="roleDesc" class="role-desc">
+          Tra cứu riêng hồ sơ cá nhân, điểm từng tháng, môn thế mạnh/cần cải thiện và nhận xét của 1 học sinh.
+        </div>
+
+        <div id="errorBox" class="alert-error"></div>
+
+        <!-- Form PH / HS -->
+        <form id="parentForm">
+          <div class="field">
+            <label for="parentLop">Lớp</label>
+            <select id="parentLop" class="class-select" required>
+              <option value="">-- Đang tải danh sách lớp --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="parentName">Họ và tên học sinh</label>
+            <input id="parentName" type="text" placeholder="Ví dụ: Vũ Thế Anh" required autocomplete="off" />
+            <div class="hint">Nhập đầy đủ họ tên có dấu tiếng Việt (không phân biệt hoa/thường).</div>
+          </div>
+          <div class="field">
+            <label for="parentDob">Mã đăng nhập PHHS</label>
+            <div class="pass-input-wrap">
+              <input id="parentDob" type="password" placeholder="Nhập mã đăng nhập (mặc định: ddmmyyyy)" required autocomplete="off" />
+              <button type="button" class="pass-eye-btn" onclick="togglePassVisibility('parentDob', this)" title="Hiện/ẩn mã">👁️</button>
+            </div>
+            <div class="hint">Lần đầu dùng ngày sinh viết liền <strong>ddmmyyyy</strong> (VD: 15082010) hoặc mã GVCN cấp. PHHS có thể tự đổi mã riêng sau khi đăng nhập.</div>
+          </div>
+          <button id="parentBtn" type="submit" class="btn btn-primary">Xem hồ sơ học sinh</button>
+        </form>
+
+        <!-- Form GVCN -->
+        <form id="gvcnForm" style="display:none;">
+          <div class="field">
+            <label for="gvcnLop">Chọn lớp chủ nhiệm</label>
+            <select id="gvcnLop" class="class-select" required>
+              <option value="">-- Đang tải danh sách lớp --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gvcnPass">Mã truy cập Giáo viên chủ nhiệm</label>
+            <input id="gvcnPass" type="password" placeholder="Nhập mã truy cập GVCN" required autocomplete="off" />
+          </div>
+          <button id="gvcnBtn" type="submit" class="btn btn-primary">Xem bảng điểm toàn lớp</button>
+        </form>
+
+        <!-- Form BGH -->
+        <form id="bghForm" style="display:none;">
+          <div class="field">
+            <label for="bghPass">Mã truy cập Ban Giám hiệu</label>
+            <input id="bghPass" type="password" placeholder="Nhập mã truy cập BGH" required autocomplete="off" />
+          </div>
+          <button id="bghBtn" type="submit" class="btn btn-primary">Xem tổng kết toàn trường</button>
+        </form>
+
+        <!-- Thanh xem trước giao diện (chỉ hiện ngoài Google Apps Script) -->
+        <div id="demoBar" class="demo-bar">
+          <div class="demo-title">👁️ Xem trước giao diện (tự co giãn theo khung ngang/đứng)</div>
+          <div class="demo-btns">
+            <button type="button" onclick="previewDemo('parent')">Mẫu PH/HS</button>
+            <button type="button" onclick="previewDemo('gvcn')">Mẫu GVCN</button>
+            <button type="button" onclick="previewDemo('bgh')">Mẫu BGH</button>
+          </div>
+        </div>
+
+        <div class="privacy-note">
+          Giao diện tự động tối ưu cho cả điện thoại (khung đứng) và máy tính (khung ngang).
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 1. GIAO DIỆN HỒ SƠ CÁ NHÂN (PH/HS) ==================== -->
+    <div id="profileView" class="view-section">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button id="profileBackBtn" type="button" class="btn btn-outline" onclick="backFromProfile()">← Quay lại</button>
+        </div>
+        <div class="toolbar-right">
+          <button id="openChangePassBtn" type="button" class="btn btn-outline" style="display:none;" onclick="toggleChangePassPanel()">🔑 Đổi mã đăng nhập</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ In / Lưu PDF</button>
+        </div>
+      </div>
+
+      <div id="changePassPanel" class="change-pass-panel no-print">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:#0c4a6e;font-size:16px;">🔑 Đổi Mã đăng nhập cá nhân PHHS</strong>
+          <button type="button" class="btn-link" onclick="toggleChangePassPanel(false)">Đóng ✕</button>
+        </div>
+        <div style="font-size:13.5px;color:#475569;margin-top:3px;">Mã mới (4–24 ký tự, không khoảng trắng) sẽ được đồng bộ trực tiếp về sổ quản lý của nhà trường để GVCN hỗ trợ khi cần.</div>
+        <form id="changePassForm" onsubmit="submitChangeParentPass(event)">
+          <div class="change-pass-grid">
+            <input id="cpCurrent" type="password" placeholder="Mã đăng nhập hiện tại" required autocomplete="off" />
+            <input id="cpNew" type="password" placeholder="Mã mới (4–24 ký tự)" required minlength="4" maxlength="24" autocomplete="off" />
+            <input id="cpConfirm" type="password" placeholder="Nhập lại mã mới" required minlength="4" maxlength="24" autocomplete="off" />
+          </div>
+          <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button id="cpSubmitBtn" type="submit" class="btn btn-primary" style="width:auto;padding:9px 18px;">Lưu mã mới</button>
+          </div>
+          <div id="cpMsg" class="cp-msg"></div>
+        </form>
+      </div>
+
+      <div class="sheet-card">
+        <div class="brand-header">
+          <div class="brand-header-left">
+            <img src="data:image/png;base64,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" alt="Logo Trí Đức" />
+            <div>
+              <div class="sub">Trường TH, THCS &amp; THPT Trí Đức – CS1 | NH 2026–2027</div>
+              <h2>HỒ SƠ NĂNG LỰC HỌC SINH</h2>
+            </div>
+          </div>
+          <span class="role-pill">Hồ sơ cá nhân</span>
+        </div>
+
+        <div class="sheet-body">
+          <div class="profile-top">
+            <div id="photoBox" class="photo-box">Chưa có ảnh 3x4</div>
+            <div>
+              <div id="stName" class="student-name">-</div>
+              <div id="stBadges" class="badges"></div>
+              <div id="infoGrid" class="info-grid"></div>
+            </div>
+          </div>
+
+          <div id="profileHighlights" class="profile-highlights"></div>
+
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div id="uniSection" style="display:none;">
+            <div class="section-title">Định hướng Đại học &amp; Mức độ phù hợp điểm chuẩn</div>
+            <div id="uniCardWrap"></div>
+          </div>
+
+          <div id="dgnlSection" style="display:none;">
+            <div class="section-title">Kết quả Kỳ kiểm tra ĐGNL – ĐHQG TP.HCM (VACT — Khối 12)</div>
+            <div id="dgnlCardWrap"></div>
+          </div>
+
+          <div class="section-title">Bảng điểm từng tháng, môn mạnh – cần cải thiện &amp; nhận xét</div>
+          <div id="scoreTableWrap" class="table-wrap desktop-only"></div>
+          <div id="scoreMobileWrap" class="m-card-list mobile-only"></div>
+
+          <div class="section-title">Xu hướng điểm trung bình theo tháng</div>
+          <div id="chartBox" class="chart-box"></div>
+
+          <div class="section-title">Nhận xét quá trình học mới nhất</div>
+          <div id="commentBox" class="comment-box"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. GIAO DIỆN GIÁO VIÊN CHỦ NHIỆM (TOÀN LỚP) ==================== -->
+    <div id="gvcnView" class="view-section">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button id="gvcnBackBtn" type="button" class="btn btn-outline" onclick="backFromGvcn()">← Đổi đối tượng / Đăng xuất</button>
+          <select id="gvcnMonthSelect" class="filter-select" onchange="reloadGvcnMonth()"></select>
+          <input id="gvcnSearch" class="search-input" type="text" placeholder="🔍 Tìm nhanh tên học sinh..." oninput="debouncedFilterGvcn()" />
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-outline" onclick="exportGvcnCsv()">⬇️ Xuất Excel</button>
+          <button id="gvcnRefreshBtn" type="button" class="btn btn-outline" onclick="forceRefreshData('gvcn')">↻ Làm mới</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ In bảng điểm lớp</button>
+        </div>
+      </div>
+
+      <div class="sheet-card">
+        <div class="brand-header">
+          <div class="brand-header-left">
+            <img src="data:image/png;base64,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" alt="Logo Trí Đức" />
+            <div>
+              <div id="gvcnSubTitle" class="sub">Trường TH, THCS &amp; THPT Trí Đức – Cơ sở 1</div>
+              <h2 id="gvcnMainTitle">BẢNG ĐIỂM LỚP</h2>
+            </div>
+          </div>
+          <span class="role-pill">Giáo viên chủ nhiệm</span>
+        </div>
+
+        <div class="sheet-body">
+          <div id="gvcnKpiGrid" class="kpi-grid"></div>
+
+          <div class="section-title">
+            <span id="gvcnTableTitle">Danh sách điểm học sinh cả lớp</span>
+            <span style="font-size:14px;font-weight:500;color:#64748b;text-transform:none;">Chọn "Xem CV" để mở hồ sơ chi tiết từng em</span>
+          </div>
+          <div class="gvcn-filter-bar no-print">
+            <select id="gvcnScoreFilter" onchange="filterGvcnTable()">
+              <option value="ALL">Học lực: Tất cả</option>
+              <option value="DAT">Đạt (ĐTB ≥ 6,5)</option>
+              <option value="CHUA_DAT">Chưa đạt (ĐTB &lt; 6,5)</option>
+              <option value="GIOI">Mức tốt (ĐTB ≥ 8,0)</option>
+              <option value="KHA">Mức khá (6,5 – 7,99)</option>
+            </select>
+            <select id="gvcnDgnlFilter" onchange="filterGvcnTable()" style="display:none;">
+              <option value="ALL">ĐGNL K12: Tất cả</option>
+              <option value="YES">Đã đăng ký &amp; có điểm ĐGNL</option>
+              <option value="NO">Chưa đăng ký thi ĐGNL</option>
+            </select>
+            <select id="gvcnUniFilter" onchange="filterGvcnTable()" style="display:none;">
+              <option value="ALL">Định hướng ĐH: Tất cả</option>
+              <option value="dat">Rất phù hợp (≥ 100%)</option>
+              <option value="khathi">Khả thi cao (90% – 99%)</option>
+              <option value="tangtoc">Cần tăng tốc (75% – 89%)</option>
+              <option value="nguyco">Nguy cơ cao (&lt; 75%)</option>
+              <option value="chuaco">Chưa quy đổi / Chưa có điểm chuẩn</option>
+            </select>
+            <button id="gvcnResetFilterBtn" type="button" class="btn btn-outline" style="display:none;padding:6px 10px;min-height:36px;font-size:14.5px;" onclick="resetGvcnFilters()">✕ Xóa lọc</button>
+            <span id="gvcnFilterCount" class="gvcn-filter-count"></span>
+          </div>
+          <div id="gvcnTableWrap" class="table-wrap desktop-only"></div>
+          <div id="gvcnMobileWrap" class="m-card-list mobile-only"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. GIAO DIỆN BAN GIÁM HIỆU (TOÀN TRƯỜNG) ==================== -->
+    <div id="bghView" class="view-section">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <button type="button" class="btn btn-outline" onclick="logoutToLogin()">← Đăng xuất</button>
+          <select id="bghMonthSelect" class="filter-select" onchange="reloadBghMonth()"></select>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-outline" onclick="exportBghCsv()">⬇️ Xuất Excel</button>
+          <button id="bghRefreshBtn" type="button" class="btn btn-outline" onclick="forceRefreshData('bgh')">↻ Làm mới</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ In báo cáo tổng kết</button>
+        </div>
+      </div>
+
+      <div class="sheet-card">
+        <div class="brand-header">
+          <div class="brand-header-left">
+            <img src="data:image/png;base64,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" alt="Logo Trí Đức" />
+            <div>
+              <div class="sub">Trường TH, THCS &amp; THPT Trí Đức – CS1 | NH 2026–2027</div>
+              <h2 id="bghMainTitle">BẢNG TỔNG KẾT ĐIỂM TOÀN TRƯỜNG (KHỐI 6 – 12)</h2>
+            </div>
+          </div>
+          <span class="role-pill">Ban Giám hiệu</span>
+        </div>
+
+        <div class="sheet-body">
+          <div class="bgh-tabs-bar no-print" id="bghTabsBar">
+            <button type="button" id="bghTabBtnNangLuc" class="bgh-tab-btn active" onclick="switchBghTab('nangluc')">
+              📊 Thống kê Điểm Năng lực Toàn trường (K6 – K12)
+            </button>
+            <button type="button" id="bghTabBtnVact" class="bgh-tab-btn" onclick="switchBghTab('vact')">
+              🎯 Thống kê Kết quả Kỳ thi V-ACT Khối 12 (Lần 1)
+            </button>
+          </div>
+
+          <!-- PHẦN 1: THỐNG KÊ THEO ĐIỂM NĂNG LỰC TOÀN TRƯỜNG -->
+          <div id="bghPanelNangLuc">
+            <div id="bghKpiGrid" class="kpi-grid"></div>
+            <div id="bghChartsOverview" class="bgh-charts-grid"></div>
+            <div id="bghUniSection" style="display:none;">
+              <div class="section-title">Mức độ sẵn sàng Đại học (Phân riêng theo từng Khối 10 – 11 – 12)</div>
+              <div id="bghUniStrip" class="bgh-uni-strip"></div>
+              <div id="bghUniGradeChart" class="bgh-chart-card" style="margin-top:12px;"></div>
+              <div id="bghUniByGradeWrap" class="bgh-uni-grade-grid"></div>
+            </div>
+
+            <div class="section-title">1. Tổng hợp theo từng Khối (Khối 6 – Khối 12)</div>
+            <div id="bghGradeTableWrap" class="table-wrap desktop-only"></div>
+            <div id="bghGradeMobileWrap" class="m-card-list mobile-only"></div>
+
+            <div class="section-title">2. Tổng hợp theo Phân ban THPT (TN1 – TN2 – TN3)</div>
+            <div id="bghTrackTableWrap" class="table-wrap desktop-only"></div>
+            <div id="bghTrackMobileWrap" class="m-card-list mobile-only"></div>
+
+            <div class="section-title">
+              <span>3. Chi tiết kết quả theo từng Lớp (34 lớp)</span>
+              <select id="bghGradeFilter" class="filter-select no-print" onchange="renderBghClassTable()">
+                <option value="ALL">Tất cả các Khối</option>
+                <option value="Khối 6">Khối 6</option>
+                <option value="Khối 7">Khối 7</option>
+                <option value="Khối 8">Khối 8</option>
+                <option value="Khối 9">Khối 9</option>
+                <option value="Khối 10">Khối 10</option>
+                <option value="Khối 11">Khối 11</option>
+                <option value="Khối 12">Khối 12</option>
+              </select>
+            </div>
+            <div id="bghClassChartWrap" class="bgh-chart-card" style="margin-bottom:14px;"></div>
+            <div id="bghClassTableWrap" class="table-wrap desktop-only"></div>
+            <div id="bghClassMobileWrap" class="m-card-list mobile-only"></div>
+          </div>
+
+          <!-- PHẦN 2: THỐNG KÊ KẾT QUẢ KỲ THI V-ACT KHỐI 12 (LẦN 1) -->
+          <div id="bghPanelVact" style="display:none;">
+            <div id="bghDgnlEmpty" style="display:none;padding:24px;text-align:center;color:#64748b;background:#f8fafc;border-radius:12px;border:1px dashed #cbd5e1;">
+              Chưa có dữ liệu kỳ thi ĐGNL V-ACT Khối 12 trên tab <strong>DGNL_K12</strong>.
+            </div>
+            <div id="bghDgnlSection" style="display:none;">
+              <div class="section-title" id="bghDgnlTitle">Thống kê Kết quả Kỳ thi V-ACT Khối 12 — Lần 1</div>
+              <div id="bghDgnlStrip" class="bgh-uni-strip"></div>
+              <div id="bghDgnlChartsWrap" class="bgh-charts-grid" style="margin-top:14px;"></div>
+
+              <div class="section-title">1. Thống kê điểm V-ACT theo từng lớp Khối 12</div>
+              <div id="bghDgnlTableWrap" class="table-wrap desktop-only"></div>
+              <div id="bghDgnlMobileWrap" class="m-card-list mobile-only"></div>
+
+              <div id="bghDgnlTopSection" style="display:none;">
+                <div class="section-title">2. Vinh danh Top 10 Học sinh điểm V-ACT cao nhất Khối 12</div>
+                <div id="bghDgnlTopWrap" class="table-wrap"></div>
+              </div>
+
+              <div id="bghDgnlSupportSection" style="display:none;">
+                <div class="section-title">3. Danh sách Học sinh cần hỗ trợ thêm (V-ACT &lt; 600 điểm)</div>
+                <div id="bghDgnlSupportWrap" class="table-wrap"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH PWA: DÁN LINK WEB APP APPS SCRIPT (/exec) CỦA ANH VÀO DÒNG DƯỚI
+    // =========================================================================
+    const GAS_API_URL = https://script.google.com/macros/s/AKfycbwnAdR4WwzWE6RPl0W_DMPAG7-TtLNQrEQ1WNg8fpFCeLyeWkK6O_WZJ7KYBYZFzdok/exec;
+
+    // Bộ cầu nối tự động chuyển mọi lệnh google.script.run sang gọi API fetch()
+    (function initPwaGasBridge() {
+      const hasNativeGas = typeof window.google !== 'undefined' && window.google.script && window.google.script.run;
+      if (hasNativeGas) return;
+
+      const isConfigured = GAS_API_URL && GAS_API_URL.indexOf('https://script.google.com/') === 0;
+      if (!isConfigured) {
+        window.addEventListener('DOMContentLoaded', () => {
+          const b = document.getElementById('pwaConfigBanner');
+          if (b) b.classList.add('show');
+        });
+        return;
+      }
+
+      function createRunner(onSuccess, onFailure) {
+        return new Proxy({}, {
+          get(_target, prop) {
+            if (prop === 'withSuccessHandler') {
+              return (fn) => createRunner(fn, onFailure);
+            }
+            if (prop === 'withFailureHandler') {
+              return (fn) => createRunner(onSuccess, fn);
+            }
+            return function (...args) {
+              fetch(GAS_API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: String(prop), args: args }),
+                redirect: 'follow'
+              })
+                .then((res) => {
+                  if (!res.ok) throw new Error('Lỗi kết nối máy chủ (' + res.status + ')');
+                  return res.text();
+                })
+                .then((text) => {
+                  let data;
+                  try { data = JSON.parse(text); }
+                  catch (e) { throw new Error('Phản hồi không hợp lệ từ Apps Script. Hãy kiểm tra lại quyền truy cập Web App là "Bất kỳ ai".'); }
+                  if (data && data.__apiError) {
+                    throw new Error(data.__apiError);
+                  }
+                  if (typeof onSuccess === 'function') onSuccess(data ? data.result : null);
+                })
+                .catch((err) => {
+                  if (typeof onFailure === 'function') onFailure(err);
+                  else console.error('[PWA API Error]', err);
+                });
+            };
+          }
+        });
+      }
+
+      window.google = window.google || {};
+      window.google.script = { run: createRunner(null, null) };
+    })();
+
+    // Quản lý cài đặt PWA (Android Chrome / iPhone Safari / Zalo)
+    let deferredInstallPrompt = null;
+    function dismissPwaBanner() {
+      const b = document.getElementById('pwaInstallBanner');
+      if (b) b.classList.remove('show');
+      try { sessionStorage.setItem('td_pwa_dismissed', '1'); } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const ua = navigator.userAgent || '';
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isInApp = /Zalo|FBAN|FBAV|Messenger|Instagram/i.test(ua);
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const dismissed = (function () { try { return sessionStorage.getItem('td_pwa_dismissed') === '1'; } catch (e) { return false; } })();
+
+      if (isInApp) {
+        const zb = document.getElementById('pwaZaloBanner');
+        if (zb) zb.classList.add('show');
+      } else if (!isStandalone && !dismissed && isIos) {
+        const ib = document.getElementById('pwaInstallBanner');
+        const txt = document.getElementById('pwaInstallText');
+        if (ib && txt) {
+          txt.innerHTML = '📲 <strong>Cài App trên iPhone:</strong> Bấm nút <strong>Chia sẻ (↑)</strong> ở cạnh dưới Safari → chọn <strong>Thêm vào màn hình chính</strong>.';
+          ib.classList.add('show');
+        }
+      }
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const dismissed = (function () { try { return sessionStorage.getItem('td_pwa_dismissed') === '1'; } catch (err) { return false; } })();
+      if (dismissed) return;
+      const ib = document.getElementById('pwaInstallBanner');
+      const btn = document.getElementById('pwaInstallBtn');
+      if (ib && btn) {
+        btn.style.display = 'inline-block';
+        ib.classList.add('show');
+        btn.onclick = async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          ib.classList.remove('show');
+        };
+      }
+    });
+
+    if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+
+    const state = {
+      role: 'parent',
+      passcode: '',
+      gvcnLop: '',
+      gvcnData: null,
+      bghData: null,
+      bghActiveTab: 'nangluc',
+      profileData: null,
+      profileReturnView: 'loginView',
+      gvcnReturnView: 'loginView',
+      isDemo: false
+    };
+
+    // Cache phiên tại trình duyệt giúp đổi tháng / mở lại lớp / xem lại CV gần như tức thì (0 ms)
+    const clientCache = { gvcn: {}, bgh: {}, profile: {} };
+    let gvcnSearchTimer = null;
+    let lastIsMobile = window.innerWidth <= 768;
+
+    function isMobileView() { return window.innerWidth <= 768; }
+    function clearClientCache() {
+      clientCache.gvcn = {};
+      clientCache.bgh = {};
+      clientCache.profile = {};
+    }
+    function debouncedFilterGvcn() {
+      clearTimeout(gvcnSearchTimer);
+      gvcnSearchTimer = setTimeout(filterGvcnTable, 100);
+    }
+    window.addEventListener('resize', () => {
+      const nowMob = isMobileView();
+      if (nowMob !== lastIsMobile) {
+        lastIsMobile = nowMob;
+        if (state.gvcnData) filterGvcnTable();
+        if (state.bghData) renderBghClassTable();
+      }
+    });
+
+    const ROLE_DESC = {
+      parent: 'Tra cứu riêng hồ sơ cá nhân, điểm từng tháng, môn thế mạnh/cần cải thiện và nhận xét của 1 học sinh.',
+      gvcn: 'Xem bảng điểm toàn bộ học sinh của lớp chủ nhiệm theo từng tháng và mở nhanh hồ sơ CV từng em.',
+      bgh: 'Xem báo cáo tổng kết điểm toàn trường theo Khối (6–12), Phân ban THPT và chi tiết từng Lớp.'
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (isGas) {
+        google.script.run
+          .withSuccessHandler(populateClasses)
+          .withFailureHandler(() => showError('Không tải được danh sách lớp. Vui lòng tải lại trang.'))
+          .getClassList();
+      } else {
+        populateClasses(['6A1', '7A1', '8A1', '9A1', '10A1', '11A1', '12A1']);
+        document.getElementById('demoBar').style.display = 'block';
+      }
+    });
+
+    function populateClasses(classes) {
+      document.querySelectorAll('.class-select').forEach(sel => {
+        sel.innerHTML = '<option value="">-- Chọn lớp --</option>';
+        (classes || []).forEach(lop => {
+          const opt = document.createElement('option');
+          opt.value = lop;
+          opt.textContent = lop;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    function switchRole(role) {
+      state.role = role;
+      hideError();
+      document.querySelectorAll('.role-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.role === role);
+      });
+      document.getElementById('roleDesc').textContent = ROLE_DESC[role];
+      document.getElementById('parentForm').style.display = role === 'parent' ? 'block' : 'none';
+      document.getElementById('gvcnForm').style.display = role === 'gvcn' ? 'block' : 'none';
+      document.getElementById('bghForm').style.display = role === 'bgh' ? 'block' : 'none';
+    }
+
+    // ===== SUBMIT FORMS =====
+    document.getElementById('parentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      if (!isGas) return showError('Bạn đang ở bản xem trước. Hãy bấm "Mẫu PH/HS" bên dưới hoặc triển khai lên Google Apps Script.');
+      const lop = document.getElementById('parentLop').value;
+      const hoTen = document.getElementById('parentName').value;
+      const dob = document.getElementById('parentDob').value;
+
+      setBtnLoading('parentBtn', true, 'Đang tra cứu...');
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading('parentBtn', false, 'Xem hồ sơ học sinh');
+          if (!res || !res.ok) return showError((res && res.message) || 'Không tra cứu được dữ liệu.');
+          state.isDemo = false;
+          state.role = 'parent';
+          state.parentLop = lop;
+          state.parentName = hoTen;
+          state.profileReturnView = 'loginView';
+          renderProfile(res.data);
+        })
+        .withFailureHandler(err => {
+          setBtnLoading('parentBtn', false, 'Xem hồ sơ học sinh');
+          showError('Lỗi kết nối: ' + (err.message || err));
+        })
+        .lookupStudent(lop, hoTen, dob);
+    });
+
+    document.getElementById('gvcnForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      if (!isGas) return showError('Bạn đang ở bản xem trước. Hãy bấm "Mẫu GVCN" bên dưới hoặc triển khai lên Google Apps Script.');
+      const lop = document.getElementById('gvcnLop').value;
+      const pass = document.getElementById('gvcnPass').value;
+
+      setBtnLoading('gvcnBtn', true, 'Đang tải bảng điểm lớp...');
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading('gvcnBtn', false, 'Xem bảng điểm toàn lớp');
+          if (!res || !res.ok) return showError((res && res.message) || 'Không đăng nhập được.');
+          state.isDemo = false;
+          state.role = 'gvcn';
+          state.passcode = pass;
+          state.gvcnLop = lop;
+          state.gvcnReturnView = 'loginView';
+          if (res.data && res.data.selectedMonth) {
+            clientCache.gvcn[lop + '|' + res.data.selectedMonth] = res.data;
+          }
+          renderGvcnDashboard(res.data);
+        })
+        .withFailureHandler(err => {
+          setBtnLoading('gvcnBtn', false, 'Xem bảng điểm toàn lớp');
+          showError('Lỗi kết nối: ' + (err.message || err));
+        })
+        .getClassDashboard(lop, pass, '');
+    });
+
+    document.getElementById('bghForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      if (!isGas) return showError('Bạn đang ở bản xem trước. Hãy bấm "Mẫu BGH" bên dưới hoặc triển khai lên Google Apps Script.');
+      const pass = document.getElementById('bghPass').value;
+
+      setBtnLoading('bghBtn', true, 'Đang tổng hợp toàn trường...');
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading('bghBtn', false, 'Xem tổng kết toàn trường');
+          if (!res || !res.ok) return showError((res && res.message) || 'Không đăng nhập được.');
+          state.isDemo = false;
+          state.role = 'bgh';
+          state.passcode = pass;
+          if (res.data && res.data.selectedMonth) {
+            clientCache.bgh[res.data.selectedMonth] = res.data;
+          }
+          renderBghDashboard(res.data);
+        })
+        .withFailureHandler(err => {
+          setBtnLoading('bghBtn', false, 'Xem tổng kết toàn trường');
+          showError('Lỗi kết nối: ' + (err.message || err));
+        })
+        .getPrincipalDashboard(pass, '');
+    });
+
+    // ===== RENDER 1: HỒ SƠ CÁ NHÂN (PH/HS) =====
+    function togglePassVisibility(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const isPwd = el.type === 'password';
+      el.type = isPwd ? 'text' : 'password';
+      if (btn) btn.textContent = isPwd ? '🙈' : '👁️';
+    }
+
+    function toggleChangePassPanel(forceState) {
+      const panel = document.getElementById('changePassPanel');
+      if (!panel) return;
+      const show = (typeof forceState === 'boolean') ? forceState : (panel.style.display !== 'block');
+      panel.style.display = show ? 'block' : 'none';
+      const msg = document.getElementById('cpMsg');
+      if (msg) { msg.className = 'cp-msg'; msg.textContent = ''; }
+      if (show) {
+        const cur = document.getElementById('cpCurrent');
+        if (cur) cur.focus();
+      }
+    }
+
+    function submitChangeParentPass(e) {
+      e.preventDefault();
+      const msg = document.getElementById('cpMsg');
+      const cur = document.getElementById('cpCurrent').value.trim();
+      const next = document.getElementById('cpNew').value.trim();
+      const conf = document.getElementById('cpConfirm').value.trim();
+
+      const showCpMsg = (ok, text) => {
+        msg.className = 'cp-msg ' + (ok ? 'ok' : 'err');
+        msg.textContent = text;
+      };
+
+      if (next.length < 4 || next.length > 24 || /\s/.test(next)) {
+        return showCpMsg(false, 'Mã mới phải từ 4 đến 24 ký tự và không chứa khoảng trắng.');
+      }
+      if (next !== conf) {
+        return showCpMsg(false, 'Xác nhận mã mới chưa khớp. Vui lòng nhập lại.');
+      }
+      if (!isGas) {
+        return showCpMsg(true, 'Chế độ xem trước: Mã mới sẽ được lưu trực tiếp vào cột I tab DANH_MUC_HS_ANH khi chạy trên Google Apps Script.');
+      }
+
+      setBtnLoading('cpSubmitBtn', true, 'Đang lưu mã mới...');
+      google.script.run
+        .withSuccessHandler(res => {
+          setBtnLoading('cpSubmitBtn', false, 'Lưu mã mới');
+          if (!res || !res.ok) return showCpMsg(false, (res && res.message) || 'Không thể đổi mã.');
+          showCpMsg(true, res.message);
+          document.getElementById('changePassForm').reset();
+          document.getElementById('parentDob').value = next;
+        })
+        .withFailureHandler(err => {
+          setBtnLoading('cpSubmitBtn', false, 'Lưu mã mới');
+          showCpMsg(false, 'Lỗi kết nối: ' + (err.message || err));
+        })
+        .changeParentPasscode(state.parentLop, state.parentName, cur, next);
+    }
+
+    function renderProfile(p) {
+      showOnlyView('profileView');
+      const cpBtn = document.getElementById('openChangePassBtn');
+      if (cpBtn) cpBtn.style.display = (state.profileReturnView === 'loginView') ? 'inline-flex' : 'none';
+      toggleChangePassPanel(false);
+      document.getElementById('profileBackBtn').textContent =
+        state.profileReturnView === 'gvcnView' ? '← Quay lại danh sách lớp' : '← Tra cứu học sinh khác';
+
+      const photoBox = document.getElementById('photoBox');
+      photoBox.innerHTML = p.photoUrl
+        ? `<img src="${escapeHtml(p.photoUrl)}" alt="Ảnh 3x4" onerror="this.parentElement.innerHTML='Không tải được ảnh<br>(Kiểm tra quyền Drive)'" />`
+        : 'Chưa có ảnh 3x4';
+
+      document.getElementById('stName').textContent = p.hoTen;
+      const badges = [
+        `Lớp ${p.lop}`,
+        `${p.khoi} / ${p.capHoc}`,
+        p.phanBan && p.phanBan !== '-' ? `Ban: ${p.phanBan}` : ''
+      ].filter(Boolean);
+      document.getElementById('stBadges').innerHTML = badges.map(b => `<span class="badge">${escapeHtml(b)}</span>`).join('');
+
+      const infos = [
+        ['Giới tính', p.gioiTinh],
+        ['Ngày sinh', p.ngaySinh],
+        ['Chế độ', p.cheDo],
+        ['GVCN', p.gvcn]
+      ];
+      if (p.toHop) infos.push(['Tổ hợp môn', p.toHop]);
+      document.getElementById('infoGrid').innerHTML = infos
+        .map(([k, v]) => `<div class="info-item"><span class="k">${escapeHtml(k)}</span><span class="v">${escapeHtml(v || '-')}</span></div>`)
+        .join('');
+
+      renderProfileHighlights(p.chungChiTA, p.thanhTichNoiBat);
+
+      const records = p.records || [];
+      const averages = p.averages || {};
+      const latest = records.length ? records[records.length - 1] : null;
+      const diff = latest && latest.chenhLech !== null ? latest.chenhLech : null;
+      const diffText = diff === null ? '-' : (diff > 0 ? `+${diff.toFixed(2)}` : diff.toFixed(2));
+      const diffClass = diff === null ? '' : (diff > 0 ? 'up' : (diff < 0 ? 'down' : ''));
+      const avgAll = averages.diemTB !== null && averages.diemTB !== undefined ? averages.diemTB.toFixed(2) : '-';
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="label">ĐTB tháng gần nhất ${latest ? `(${escapeHtml(latest.thang)})` : ''}</div>
+          <div class="val">${latest && latest.diemTB !== null ? latest.diemTB.toFixed(2) : '-'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">ĐTB các tháng</div>
+          <div class="val">${avgAll}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Chênh lệch gần nhất</div>
+          <div class="val ${diffClass}">${diffText}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Số tháng có điểm</div>
+          <div class="val">${records.length}</div>
+        </div>
+      `;
+
+      renderUniReadiness(p.uniReadiness);
+      renderDgnlCard(p.dgnlResult);
+      renderProfileData(p.capHoc, records, averages, p.activeSubjects);
+      renderChart(records);
+
+      const commentBox = document.getElementById('commentBox');
+      if (!latest) {
+        commentBox.innerHTML = 'Chưa có dữ liệu điểm các tháng.';
+      } else {
+        commentBox.innerHTML = `
+          <div class="comment-meta">
+            <div class="tag-box tag-good">
+              <strong>Môn thế mạnh (≥ 8,0)</strong>
+              <span>${escapeHtml(latest.monTheManh || 'Chưa có môn đạt từ 8,0')}</span>
+            </div>
+            <div class="tag-box tag-warn">
+              <strong>Môn cần cải thiện (&lt; 6,5)</strong>
+              <span>${escapeHtml(latest.monCanCaiThien || 'Không có môn dưới 6,5')}</span>
+            </div>
+          </div>
+          <div><strong>Đánh giá tháng ${escapeHtml(latest.thang)}:</strong> ${escapeHtml(latest.nhanXet || 'Chưa có nhận xét.')}</div>
+        `;
+      }
+    }
+
+    function renderProfileHighlights(chungChiTA, thanhTichNoiBat) {
+      const wrap = document.getElementById('profileHighlights');
+      if (!wrap) return;
+
+      const certRaw = String(chungChiTA || '').trim();
+      let certHtml = '<span class="hl-empty">Chưa cập nhật</span>';
+      if (certRaw) {
+        const parts = certRaw.split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+        certHtml = '<div class="cert-pills">' + parts.map(item => {
+          const u = item.toUpperCase();
+          let cls = 'cert-pill';
+          if (u.indexOf('IELTS') !== -1 || u.indexOf('IE ') === 0) cls += ' cert-ielts';
+          else if (u.indexOf('PET') !== -1) cls += ' cert-pet';
+          else if (u.indexOf('KET') !== -1) cls += ' cert-ket';
+          else if (u.indexOf('FLYER') !== -1) cls += ' cert-flyers';
+          return `<span class="${cls}">${escapeHtml(item)}</span>`;
+        }).join('') + '</div>';
+      }
+
+      const awardRaw = String(thanhTichNoiBat || '').trim();
+      let awardHtml = '<span class="hl-empty">Chưa cập nhật</span>';
+      if (awardRaw) {
+        const items = awardRaw.split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+        if (items.length > 1) {
+          awardHtml = '<ul class="hl-list">' + items.map(it => `<li>${escapeHtml(it)}</li>`).join('') + '</ul>';
+        } else {
+          awardHtml = `<div class="hl-text">${escapeHtml(items[0])}</div>`;
+        }
+      }
+
+      wrap.innerHTML = `
+        <div class="hl-card hl-cert">
+          <div class="hl-title">🏅 Chứng chỉ Tiếng Anh (AVQT)</div>
+          <div>${certHtml}</div>
+        </div>
+        <div class="hl-card hl-award">
+          <div class="hl-title">🏆 Thành tích nổi bật</div>
+          <div>${awardHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderProfileData(capHoc, records, averages, activeSubjects) {
+      const deskWrap = document.getElementById('scoreTableWrap');
+      const mobWrap = document.getElementById('scoreMobileWrap');
+
+      if (!records.length) {
+        const empty = '<div style="padding:16px;text-align:center;color:#64748b;">Chưa có bảng điểm các tháng.</div>';
+        deskWrap.innerHTML = empty;
+        mobWrap.innerHTML = empty;
+        return;
+      }
+
+      const subjects = resolveDisplaySubjects(capHoc, activeSubjects, records);
+
+      // 1. Desktop (Khung ngang)
+      const thead = `
+        <tr>
+          <th>Tháng</th>
+          ${subjects.map(s => `<th>${s[1]}</th>`).join('')}
+          <th>Điểm TB</th>
+          <th>Chênh lệch</th>
+          <th>Môn cần cải thiện</th>
+          <th>Môn thế mạnh</th>
+          <th>Nhận xét đề xuất</th>
+        </tr>
+      `;
+      const tbody = records.map(r => {
+        const cols = subjects.map(([k]) => `<td>${formatScoreBadge(r[k])}</td>`).join('');
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.thang)}</strong></td>
+            ${cols}
+            <td class="tb-cell">${fmt2(r.diemTB)}</td>
+            <td>${fmtDiff(r.chenhLech)}</td>
+            <td class="text-col">${r.monCanCaiThien ? `<span class="pill-weak">${escapeHtml(r.monCanCaiThien)}</span>` : '-'}</td>
+            <td class="text-col">${r.monTheManh ? `<span class="pill-strong">${escapeHtml(r.monTheManh)}</span>` : '-'}</td>
+            <td class="comment-col">${escapeHtml(r.nhanXet || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const avgCols = subjects.map(([k]) => `<td>${fmt2(averages ? averages[k] : null)}</td>`).join('');
+      const avgRow = `
+        <tr class="avg-row">
+          <td>TB các tháng</td>
+          ${avgCols}
+          <td>${fmt2(averages ? averages.diemTB : null)}</td>
+          <td>-</td>
+          <td colspan="3" class="text-col" style="font-weight:500;color:#475569;">Trung bình cộng các tháng đã có điểm</td>
+        </tr>
+      `;
+      deskWrap.innerHTML = `<table><thead>${thead}</thead><tbody>${tbody}${avgRow}</tbody></table>`;
+
+      // 2. Mobile Portrait (Khung đứng — thẻ dọc theo từng tháng, mới nhất ở trên)
+      const avgChips = renderMobileScoreGrid(subjects, averages, true);
+      const summaryCard = `
+        <div class="m-card m-card-highlight">
+          <div class="m-card-head">
+            <div>
+              <div class="m-card-title">Trung bình các tháng</div>
+              <div class="m-card-sub">Tổng hợp ${records.length} tháng đã đánh giá</div>
+            </div>
+            <div class="m-card-score-box">
+              <div class="m-card-tb">${fmt2(averages ? averages.diemTB : null)}</div>
+              <div class="m-card-diff" style="color:#64748b;">ĐTB chung</div>
+            </div>
+          </div>
+          ${avgChips}
+        </div>
+      `;
+
+      const monthCards = [...records].reverse().map(r => `
+        <div class="m-card">
+          <div class="m-card-head">
+            <div>
+              <div class="m-card-title">Tháng ${escapeHtml(r.thang)}</div>
+              <div class="m-card-sub">Kết quả đánh giá năng lực</div>
+            </div>
+            <div class="m-card-score-box">
+              <div class="m-card-tb">${fmt2(r.diemTB)}</div>
+              <div class="m-card-diff">${fmtDiff(r.chenhLech)}</div>
+            </div>
+          </div>
+          ${renderMobileScoreGrid(subjects, r, false)}
+          ${r.monTheManh ? `<div class="m-note-row"><strong class="pill-strong">Thế mạnh:</strong> ${escapeHtml(r.monTheManh)}</div>` : ''}
+          ${r.monCanCaiThien ? `<div class="m-note-row"><strong class="pill-weak">Cần cải thiện:</strong> ${escapeHtml(r.monCanCaiThien)}</div>` : ''}
+          ${r.nhanXet ? `<div class="m-note-row"><strong>Nhận xét:</strong> ${escapeHtml(r.nhanXet)}</div>` : ''}
+        </div>
+      `).join('');
+
+      mobWrap.innerHTML = summaryCard + monthCards;
+    }
+
+    // ===== RENDER 2: GIÁO VIÊN CHỦ NHIỆM (TOÀN LỚP) =====
+    function renderGvcnDashboard(d) {
+      state.gvcnData = d;
+      showOnlyView('gvcnView');
+
+      document.getElementById('gvcnBackBtn').textContent =
+        state.gvcnReturnView === 'bghView' ? '← Quay lại Tổng kết BGH' : '← Đổi đối tượng / Đăng xuất';
+
+      const info = d.classInfo || {};
+      document.getElementById('gvcnSubTitle').textContent =
+        `${info.khoi || ''} (${info.capHoc || ''}) | Ban: ${info.phanBan || '-'} | GVCN: ${info.gvcn || '-'}`;
+      document.getElementById('gvcnMainTitle').textContent =
+        `BẢNG ĐIỂM LỚP ${info.lop || ''} — THÁNG ${d.selectedMonth || '-'}`;
+
+      const mSel = document.getElementById('gvcnMonthSelect');
+      mSel.innerHTML = (d.availableMonths || [])
+        .map(m => `<option value="${escapeHtml(m)}" ${m === d.selectedMonth ? 'selected' : ''}>Tháng ${escapeHtml(m)}</option>`)
+        .join('');
+
+      const s = d.summary || {};
+      document.getElementById('gvcnKpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="label">Sĩ số có điểm</div><div class="val">${s.totalStudents || 0}</div></div>
+        <div class="kpi-card"><div class="label">ĐTB cả lớp</div><div class="val">${fmt2(s.avgScore)}</div></div>
+        <div class="kpi-card"><div class="label">HS đạt ≥ 8,0</div><div class="val up">${s.highCount || 0}</div></div>
+        <div class="kpi-card"><div class="label">HS cần lưu ý (&lt; 6,5)</div><div class="val down">${s.lowCount || 0}</div></div>
+      `;
+
+      document.getElementById('gvcnSearch').value = '';
+      populateGvcnFilterOptions(d);
+      filterGvcnTable();
+    }
+
+    function populateGvcnFilterOptions(d) {
+      const list = d.students || [];
+      let cDat = 0, cChua = 0, cGioi = 0, cKha = 0;
+      const uniCnt = { dat: 0, khathi: 0, tangtoc: 0, nguyco: 0, chuaco: 0 };
+
+      list.forEach(st => {
+        if (st.diemTB !== null && st.diemTB !== undefined) {
+          if (st.diemTB >= 6.5) cDat++; else cChua++;
+          if (st.diemTB >= 8.0) cGioi++;
+          else if (st.diemTB >= 6.5) cKha++;
+        }
+        const code = (st.uniBrief && st.uniBrief.tierCode) ? st.uniBrief.tierCode : 'chuaco';
+        if (uniCnt[code] !== undefined) uniCnt[code]++; else uniCnt.chuaco++;
+      });
+
+      const sSel = document.getElementById('gvcnScoreFilter');
+      sSel.innerHTML = `
+        <option value="ALL">Học lực: Tất cả (${list.length} HS)</option>
+        <option value="DAT">Đạt — ĐTB ≥ 6,5 (${cDat} HS)</option>
+        <option value="CHUA_DAT">Chưa đạt — ĐTB &lt; 6,5 (${cChua} HS)</option>
+        <option value="GIOI">Mức tốt — ĐTB ≥ 8,0 (${cGioi} HS)</option>
+        <option value="KHA">Mức khá — 6,5 đến 7,99 (${cKha} HS)</option>
+      `;
+      sSel.value = 'ALL';
+
+      const isThpt = d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT';
+      const uSel = document.getElementById('gvcnUniFilter');
+      if (isThpt) {
+        uSel.style.display = 'inline-block';
+        uSel.innerHTML = `
+          <option value="ALL">Định hướng ĐH: Tất cả (${list.length} HS)</option>
+          <option value="dat">Rất phù hợp ≥ 100% (${uniCnt.dat} HS)</option>
+          <option value="khathi">Khả thi cao 90–99% (${uniCnt.khathi} HS)</option>
+          <option value="tangtoc">Cần tăng tốc 75–89% (${uniCnt.tangtoc} HS)</option>
+          <option value="nguyco">Nguy cơ cao &lt; 75% (${uniCnt.nguyco} HS)</option>
+          <option value="chuaco">Chưa có điểm chuẩn / Du học (${uniCnt.chuaco} HS)</option>
+        `;
+        uSel.value = 'ALL';
+      } else {
+        uSel.style.display = 'none';
+        uSel.value = 'ALL';
+      }
+
+      const dSel = document.getElementById('gvcnDgnlFilter');
+      if (d.isK12 && d.dgnlSummary) {
+        const regCnt = list.filter(st => Boolean(st.dgnlBrief)).length;
+        dSel.style.display = 'inline-block';
+        dSel.innerHTML = `
+          <option value="ALL">ĐGNL ${escapeHtml(d.dgnlSummary.dotThi)}: Tất cả (${list.length} HS)</option>
+          <option value="YES">Có điểm ĐGNL (${regCnt} HS)</option>
+          <option value="NO">Chưa ĐK ĐGNL (${list.length - regCnt} HS)</option>
+        `;
+        dSel.value = 'ALL';
+      } else {
+        dSel.style.display = 'none';
+        dSel.value = 'ALL';
+      }
+    }
+
+    function resetGvcnFilters() {
+      document.getElementById('gvcnSearch').value = '';
+      document.getElementById('gvcnScoreFilter').value = 'ALL';
+      document.getElementById('gvcnUniFilter').value = 'ALL';
+      document.getElementById('gvcnDgnlFilter').value = 'ALL';
+      filterGvcnTable();
+    }
+
+    function getFilteredGvcnRows(d) {
+      const q = document.getElementById('gvcnSearch').value.trim().toLowerCase();
+      const sFilter = document.getElementById('gvcnScoreFilter').value;
+      const isThpt = d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT';
+      const uFilter = isThpt ? document.getElementById('gvcnUniFilter').value : 'ALL';
+
+      return (d.students || []).filter(st => {
+        if (q && !st.hoTen.toLowerCase().includes(q)) return false;
+
+        if (sFilter !== 'ALL') {
+          const tb = st.diemTB;
+          if (tb === null || tb === undefined) return false;
+          if (sFilter === 'DAT' && tb < 6.5) return false;
+          if (sFilter === 'CHUA_DAT' && tb >= 6.5) return false;
+          if (sFilter === 'GIOI' && tb < 8.0) return false;
+          if (sFilter === 'KHA' && (tb < 6.5 || tb >= 8.0)) return false;
+        }
+
+        if (uFilter !== 'ALL') {
+          const code = (st.uniBrief && st.uniBrief.tierCode) ? st.uniBrief.tierCode : 'chuaco';
+          if (code !== uFilter) return false;
+        }
+
+        const dFilter = (d.isK12 && d.dgnlSummary) ? document.getElementById('gvcnDgnlFilter').value : 'ALL';
+        if (dFilter === 'YES' && !st.dgnlBrief) return false;
+        if (dFilter === 'NO' && st.dgnlBrief) return false;
+
+        return true;
+      });
+    }
+
+    function filterGvcnTable() {
+      const d = state.gvcnData;
+      if (!d) return;
+      const rows = getFilteredGvcnRows(d);
+      const total = (d.students || []).length;
+      const hasFilter = document.getElementById('gvcnSearch').value.trim() !== ''
+        || document.getElementById('gvcnScoreFilter').value !== 'ALL'
+        || document.getElementById('gvcnUniFilter').value !== 'ALL'
+        || document.getElementById('gvcnDgnlFilter').value !== 'ALL';
+      document.getElementById('gvcnResetFilterBtn').style.display = hasFilter ? 'inline-flex' : 'none';
+      document.getElementById('gvcnFilterCount').textContent = hasFilter
+        ? `Đang lọc: ${rows.length} / ${total} học sinh`
+        : `Hiển thị tất cả ${total} học sinh`;
+      const subjects = resolveDisplaySubjects(d.classInfo ? d.classInfo.capHoc : '', d.activeSubjects, d.students);
+      const deskWrap = document.getElementById('gvcnTableWrap');
+      const mobWrap = document.getElementById('gvcnMobileWrap');
+
+      if (!rows.length) {
+        const empty = '<div style="padding:16px;text-align:center;color:#64748b;">Không có học sinh nào khớp bộ lọc.</div>';
+        deskWrap.innerHTML = empty;
+        mobWrap.innerHTML = empty;
+        return;
+      }
+
+      // 1. Desktop Table
+      const thead = `
+        <tr>
+          <th>STT</th>
+          <th>Họ và tên</th>
+          ${subjects.map(s => `<th>${s[1]}</th>`).join('')}
+          <th>ĐTB</th>
+          <th>Chênh lệch</th>
+          <th>Môn cần cải thiện</th>
+          ${d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT' ? '<th>Định hướng ĐH (% Đạt)</th>' : ''}
+          ${d.isK12 && d.dgnlSummary ? `<th>ĐGNL VACT (${escapeHtml(d.dgnlSummary.dotThi)})</th>` : ''}
+          <th>Nhận xét đề xuất</th>
+        </tr>
+      `;
+      const tbody = rows.map((r, idx) => {
+        const cols = subjects.map(([k]) => `<td>${formatScoreBadge(r[k])}</td>`).join('');
+        const safeName = escapeJs(r.hoTen);
+        const safeLop = escapeJs(d.classInfo.lop);
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="left">
+              <div><strong>${escapeHtml(r.hoTen)}</strong></div>
+              <div class="no-print"><button type="button" class="btn-cv-inline" onclick="openStudentFromStaff('${safeLop}', '${safeName}')">Xem CV →</button></div>
+            </td>
+            ${cols}
+            <td class="tb-cell">${fmt2(r.diemTB)}</td>
+            <td>${fmtDiff(r.chenhLech)}</td>
+            <td class="text-col">${r.monCanCaiThien ? `<span class="pill-weak">${escapeHtml(r.monCanCaiThien)}</span>` : '-'}</td>
+            ${d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT' ? `<td class="text-col">${renderUniMiniCell(r.uniBrief)}</td>` : ''}
+            ${d.isK12 && d.dgnlSummary ? `<td>${r.dgnlBrief ? `<strong>${r.dgnlBrief.diemVact}</strong><div style="font-size:13px;color:#64748b;">Hạng ${r.dgnlBrief.rankKhoi} khối</div>` : '<span style="color:#94a3b8;font-size:13.5px;">Chưa ĐK</span>'}</td>` : ''}
+            <td class="comment-col">${escapeHtml(r.nhanXet || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const avg = d.subjectAverages || {};
+      const avgCols = subjects.map(([k]) => `<td>${fmt2(avg[k])}</td>`).join('');
+      const avgRow = `
+        <tr class="avg-row">
+          <td colspan="2">TRUNG BÌNH LỚP ${escapeHtml(d.classInfo.lop)}</td>
+          ${avgCols}
+          <td>${fmt2(avg.diemTB)}</td>
+          <td colspan="${(d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT' ? 4 : 3) + (d.isK12 && d.dgnlSummary ? 1 : 0)}" class="left">Tổng số: ${rows.length} học sinh</td>
+        </tr>
+      `;
+      deskWrap.innerHTML = `<table><thead>${thead}</thead><tbody>${tbody}${avgRow}</tbody></table>`;
+
+      // 2. Mobile Portrait Cards
+      const classAvgCard = `
+        <div class="m-card m-card-highlight">
+          <div class="m-card-head">
+            <div>
+              <div class="m-card-title">Trung bình Lớp ${escapeHtml(d.classInfo.lop)}</div>
+              <div class="m-card-sub">Tháng ${escapeHtml(d.selectedMonth)} · ${rows.length} học sinh</div>
+            </div>
+            <div class="m-card-score-box">
+              <div class="m-card-tb">${fmt2(avg.diemTB)}</div>
+              <div class="m-card-diff" style="color:#64748b;">ĐTB lớp</div>
+            </div>
+          </div>
+          ${renderMobileScoreGrid(subjects, avg, true)}
+        </div>
+      `;
+
+      const stCards = rows.map((r, idx) => {
+        const safeName = escapeJs(r.hoTen);
+        const safeLop = escapeJs(d.classInfo.lop);
+        return `
+          <div class="m-card">
+            <div class="m-card-head">
+              <div>
+                <div class="m-card-title">${idx + 1}. ${escapeHtml(r.hoTen)}</div>
+                <div style="margin:3px 0 4px;"><button type="button" class="btn-cv-inline" onclick="openStudentFromStaff('${safeLop}', '${safeName}')">Xem CV →</button></div>
+                <div class="m-card-sub">${escapeHtml(r.gioiTinh || '')}${r.cheDo ? ` · Chế độ: ${escapeHtml(r.cheDo)}` : ''}</div>
+              </div>
+              <div class="m-card-score-box">
+                <div class="m-card-tb">${fmt2(r.diemTB)}</div>
+                <div class="m-card-diff">${fmtDiff(r.chenhLech)}</div>
+              </div>
+            </div>
+            ${renderMobileScoreGrid(subjects, r, false)}
+            ${r.monCanCaiThien ? `<div class="m-note-row"><strong class="pill-weak">Cần cải thiện:</strong> ${escapeHtml(r.monCanCaiThien)}</div>` : ''}
+            ${r.uniBrief ? `<div class="m-note-row"><strong>ĐH:</strong> ${escapeHtml(r.uniBrief.truong)} – ${escapeHtml(r.uniBrief.nganh)} ${r.uniBrief.completionPct !== null ? `<span class="tier-badge tier-${r.uniBrief.tierCode}" style="margin-left:4px;">${r.uniBrief.completionPct}%</span>` : ''}</div>` : ''}
+            ${r.dgnlBrief ? `<div class="m-note-row"><strong>ĐGNL (${escapeHtml(r.dgnlBrief.dotThi)}):</strong> <span class="tier-badge tier-${r.dgnlBrief.tierCode}">${r.dgnlBrief.diemVact} / 1.200</span> · Hạng ${r.dgnlBrief.rankKhoi} khối</div>` : ''}
+            ${r.nhanXet ? `<div class="m-note-row"><strong>Nhận xét:</strong> ${escapeHtml(r.nhanXet)}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      mobWrap.innerHTML = classAvgCard + stCards;
+    }
+
+    function reloadGvcnMonth() {
+      const m = document.getElementById('gvcnMonthSelect').value;
+      if (state.isDemo) return;
+      const cacheKey = state.gvcnLop + '|' + m;
+      if (clientCache.gvcn[cacheKey]) {
+        renderGvcnDashboard(clientCache.gvcn[cacheKey]);
+        return;
+      }
+      const mSel = document.getElementById('gvcnMonthSelect');
+      mSel.disabled = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          mSel.disabled = false;
+          if (res && res.ok) {
+            clientCache.gvcn[cacheKey] = res.data;
+            renderGvcnDashboard(res.data);
+          }
+        })
+        .withFailureHandler(() => { mSel.disabled = false; })
+        .getClassDashboard(state.gvcnLop, state.passcode, m);
+    }
+
+    function openStudentFromStaff(lop, hoTen) {
+      if (state.isDemo) {
+        state.profileReturnView = 'gvcnView';
+        previewDemo('parent', true);
+        return;
+      }
+      const pKey = lop + '|' + hoTen;
+      if (clientCache.profile[pKey]) {
+        state.profileReturnView = 'gvcnView';
+        renderProfile(clientCache.profile[pKey]);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.ok) return alert((res && res.message) || 'Không tải được hồ sơ.');
+          clientCache.profile[pKey] = res.data;
+          state.profileReturnView = 'gvcnView';
+          renderProfile(res.data);
+        })
+        .getStudentProfileByStaff(state.role, state.passcode, lop, hoTen);
+    }
+
+    // ===== RENDER 3: BAN GIÁM HIỆU (TOÀN TRƯỜNG) =====
+    function switchBghTab(tab) {
+      state.bghActiveTab = (tab === 'vact') ? 'vact' : 'nangluc';
+      const isVact = state.bghActiveTab === 'vact';
+      document.getElementById('bghPanelNangLuc').style.display = isVact ? 'none' : 'block';
+      document.getElementById('bghPanelVact').style.display = isVact ? 'block' : 'none';
+      document.getElementById('bghTabBtnNangLuc').classList.toggle('active', !isVact);
+      document.getElementById('bghTabBtnVact').classList.toggle('active', isVact);
+      const d = state.bghData;
+      if (d) {
+        const dot = (d.dgnlK12 && d.dgnlK12.dotThi) ? d.dgnlK12.dotThi : '12/2026';
+        document.getElementById('bghMainTitle').textContent = isVact
+          ? `THỐNG KÊ KẾT QUẢ KỲ THI V-ACT KHỐI 12 LẦN 1 (ĐỢT ${dot})`
+          : `THỐNG KÊ ĐIỂM NĂNG LỰC TOÀN TRƯỜNG — THÁNG ${d.selectedMonth || '-'}`;
+      }
+    }
+
+    function renderBghDashboard(d) {
+      state.bghData = d;
+      showOnlyView('bghView');
+
+      document.getElementById('bghMainTitle').textContent =
+        `BẢNG TỔNG KẾT ĐIỂM TOÀN TRƯỜNG — THÁNG ${d.selectedMonth || '-'}`;
+
+      const mSel = document.getElementById('bghMonthSelect');
+      mSel.innerHTML = (d.availableMonths || [])
+        .map(m => `<option value="${escapeHtml(m)}" ${m === d.selectedMonth ? 'selected' : ''}>Tháng ${escapeHtml(m)}</option>`)
+        .join('');
+
+      const s = d.schoolSummary || {};
+      document.getElementById('bghKpiGrid').innerHTML = `
+        <div class="kpi-card"><div class="label">Tổng HS có điểm</div><div class="val">${s.totalStudents || 0}</div></div>
+        <div class="kpi-card"><div class="label">ĐTB Toàn trường</div><div class="val">${fmt2(s.avgScore)}</div></div>
+        <div class="kpi-card"><div class="label">HS ≥ 8,0 (${s.highRate || 0}%)</div><div class="val up">${s.highCount || 0}</div></div>
+        <div class="kpi-card"><div class="label">HS &lt; 6,5 (${s.lowRate || 0}%)</div><div class="val down">${s.lowCount || 0}</div></div>
+      `;
+
+      const u = d.uniStats;
+      const bghUniSec = document.getElementById('bghUniSection');
+      if (u && u.totalEvaluated > 0) {
+        bghUniSec.style.display = 'block';
+        document.getElementById('bghUniStrip').innerHTML = `
+          <div class="kpi-card"><div class="label">TB toàn THPT (${u.totalEvaluated} HS)</div><div class="val">${u.avgPct !== null ? u.avgPct + '%' : '-'}</div></div>
+          <div class="kpi-card"><div class="label">Rất phù hợp (≥ 100%)</div><div class="val up">${u.dat}</div></div>
+          <div class="kpi-card"><div class="label">Khả thi cao (90–99%)</div><div class="val" style="color:#1d4ed8;">${u.khathi}</div></div>
+          <div class="kpi-card"><div class="label">Cần tăng tốc (75–89%)</div><div class="val" style="color:#b45309;">${u.tangtoc}</div></div>
+          <div class="kpi-card"><div class="label">Nguy cơ cao (&lt; 75%)</div><div class="val down">${u.nguyco}</div></div>
+        `;
+
+        const grades = (u.byGrade || []).filter(g => g.totalEvaluated > 0);
+        const chartBox = document.getElementById('bghUniGradeChart');
+        const cardsBox = document.getElementById('bghUniByGradeWrap');
+        if (grades.length) {
+          const rowH = 44, padL = 78, padR = 88, padT = 10, padB = 30;
+          const W = 680, H = padT + padB + grades.length * rowH;
+          const plotW = W - padL - padR;
+          const colors = [
+            { k: 'dat', c: '#10b981', lbl: 'Đạt (≥100%)' },
+            { k: 'khathi', c: '#0ea5e9', lbl: 'Khả thi (90–99%)' },
+            { k: 'tangtoc', c: '#f59e0b', lbl: 'Tăng tốc (75–89%)' },
+            { k: 'nguyco', c: '#ef4444', lbl: 'Nguy cơ (<75%)' }
+          ];
+          const rowsSvg = grades.map((g, idx) => {
+            const y = padT + idx * rowH;
+            let curX = padL;
+            const segs = colors.map(seg => {
+              const val = g[seg.k] || 0;
+              if (!val) return '';
+              const pct = (val / g.totalEvaluated) * 100;
+              const sw = (pct / 100) * plotW;
+              const rect = `<rect x="${curX.toFixed(1)}" y="${y + 8}" width="${sw.toFixed(1)}" height="24" fill="${seg.c}" />`;
+              const txt = sw >= 38 ? `<text x="${(curX + sw / 2).toFixed(1)}" y="${y + 24}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">${Math.round(pct)}%</text>` : '';
+              curX += sw;
+              return rect + txt;
+            }).join('');
+            return `
+              <text x="${padL - 10}" y="${y + 24}" text-anchor="end" font-size="13.5" font-weight="800" fill="#0f172a">${escapeHtml(g.khoi)}</text>
+              <rect x="${padL}" y="${y + 8}" width="${plotW}" height="24" rx="6" fill="#f1f5f9" />
+              ${segs}
+              <text x="${padL + plotW + 10}" y="${y + 24}" font-size="13" font-weight="800" fill="#1262a8">TB ${g.avgPct}%</text>
+            `;
+          }).join('');
+          const legSvg = colors.map((seg, i) => `
+            <rect x="${padL + i * 138}" y="${H - 18}" width="12" height="12" rx="3" fill="${seg.c}" />
+            <text x="${padL + i * 138 + 17}" y="${H - 8}" font-size="11.5" font-weight="600" fill="#334155">${seg.lbl}</text>
+          `).join('');
+          chartBox.style.display = 'block';
+          chartBox.innerHTML = `
+            <div class="bgh-chart-title"><span>📊 So sánh Cơ cấu Sẵn sàng Đại học giữa Khối 10 – 11 – 12</span></div>
+            <div class="bgh-chart-sub">Tỷ lệ % phân bố 4 mức độ đạt mục tiêu ĐH riêng của từng khối THPT</div>
+            <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${rowsSvg}${legSvg}</svg>
+          `;
+
+          cardsBox.innerHTML = grades.map(g => {
+            const p = n => g.totalEvaluated ? Math.round((n / g.totalEvaluated) * 1000) / 10 : 0;
+            const is12 = g.khoi.indexOf('12') !== -1;
+            return `
+              <div class="bgh-uni-grade-card">
+                <div class="bgh-uni-g-head">
+                  <div class="bgh-uni-g-title">🎓 ${escapeHtml(g.khoi)}</div>
+                  <div class="bgh-uni-g-pct">TB ${g.avgPct}%</div>
+                </div>
+                <div class="bgh-uni-g-sub">${g.totalEvaluated} HS có nguyện vọng · ${is12 ? 'Đa PT (THPT + ĐGNL + HB 9,0)' : 'Tổ hợp 3 môn THPT'}</div>
+                <div class="uni-stack-bar">
+                  <div style="width:${p(g.dat)}%;background:#10b981;"></div>
+                  <div style="width:${p(g.khathi)}%;background:#0ea5e9;"></div>
+                  <div style="width:${p(g.tangtoc)}%;background:#f59e0b;"></div>
+                  <div style="width:${p(g.nguyco)}%;background:#ef4444;"></div>
+                </div>
+                <div class="uni-g-rows">
+                  <div class="uni-g-row"><span style="color:#047857;font-weight:700;">Đạt</span><strong>${g.dat} (${p(g.dat)}%)</strong></div>
+                  <div class="uni-g-row"><span style="color:#0369a1;font-weight:700;">Khả thi</span><strong>${g.khathi} (${p(g.khathi)}%)</strong></div>
+                  <div class="uni-g-row"><span style="color:#c2410c;font-weight:700;">Tăng tốc</span><strong>${g.tangtoc} (${p(g.tangtoc)}%)</strong></div>
+                  <div class="uni-g-row"><span style="color:#b91c1c;font-weight:700;">Nguy cơ</span><strong>${g.nguyco} (${p(g.nguyco)}%)</strong></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          chartBox.style.display = 'none';
+          cardsBox.innerHTML = '';
+        }
+      } else {
+        bghUniSec.style.display = 'none';
+      }
+
+      const dg = d.dgnlK12;
+      const bghDgnlSec = document.getElementById('bghDgnlSection');
+      if (dg && dg.summary && dg.summary.count > 0) {
+        const ds = dg.summary;
+        bghDgnlSec.style.display = 'block';
+        document.getElementById('bghDgnlTitle').textContent =
+          `Kết quả Kỳ kiểm tra ĐGNL – ĐHQG TP.HCM (Khối 12 — Đợt ${dg.dotThi})`;
+        document.getElementById('bghDgnlStrip').innerHTML = `
+          <div class="kpi-card"><div class="label">HS Khối 12 dự thi</div><div class="val">${ds.count}</div></div>
+          <div class="kpi-card"><div class="label">TB Điểm VACT (/1200)</div><div class="val">${ds.avgVact}</div></div>
+          <div class="kpi-card"><div class="label">Cao nhất khối</div><div class="val up">${ds.maxVact}</div></div>
+          <div class="kpi-card"><div class="label">Xuất sắc (≥ 900)</div><div class="val up">${ds.high900}</div></div>
+          <div class="kpi-card"><div class="label">Cần cải thiện (&lt; 600)</div><div class="val down">${ds.low600}</div></div>
+        `;
+        const dgHead = `<tr><th>Lớp</th><th>HS dự thi</th><th>TB Thô</th><th>TB VACT</th><th>Cao nhất</th><th>Thấp nhất</th><th>≥ 900</th><th>&lt; 600</th><th>Tiếng Việt (/300)</th><th>Tiếng Anh (/300)</th><th>Toán (/300)</th><th>Logic (/120)</th><th>SL KH (/180)</th></tr>`;
+        const dgRows = (dg.byClass || []).map(c => `
+          <tr>
+            <td><strong>${escapeHtml(c.lop)}</strong></td>
+            <td>${c.count}</td>
+            <td>${c.avgTho}</td>
+            <td class="tb-cell">${c.avgVact}</td>
+            <td class="diff-up">${c.maxVact}</td>
+            <td>${c.minVact}</td>
+            <td class="diff-up">${c.high900}</td>
+            <td class="diff-down">${c.low600}</td>
+            <td>${c.tv}</td>
+            <td>${c.ta}</td>
+            <td>${c.toan}</td>
+            <td>${c.logic}</td>
+            <td>${c.slkh}</td>
+          </tr>
+        `).join('');
+        const dgTotRow = `
+          <tr class="total-row">
+            <td>TOÀN KHỐI 12</td>
+            <td>${ds.count}</td>
+            <td>${ds.avgTho}</td>
+            <td>${ds.avgVact}</td>
+            <td>${ds.maxVact}</td>
+            <td>${ds.minVact}</td>
+            <td>${ds.high900}</td>
+            <td>${ds.low600}</td>
+            <td>${ds.tv}</td>
+            <td>${ds.ta}</td>
+            <td>${ds.toan}</td>
+            <td>${ds.logic}</td>
+            <td>${ds.slkh}</td>
+          </tr>
+        `;
+        document.getElementById('bghDgnlTableWrap').innerHTML = `<table><thead>${dgHead}</thead><tbody>${dgRows}${dgTotRow}</tbody></table>`;
+
+        document.getElementById('bghDgnlMobileWrap').innerHTML = (dg.byClass || []).map(c => `
+          <div class="m-card">
+            <div class="m-card-head">
+              <div>
+                <div class="m-card-title">Lớp ${escapeHtml(c.lop)} (ĐGNL)</div>
+                <div class="m-card-sub">${c.count} HS dự thi · Max ${c.maxVact} · Min ${c.minVact}</div>
+              </div>
+              <div class="m-card-score-box">
+                <div class="m-card-tb">${c.avgVact}</div>
+                <div class="m-card-diff" style="color:#64748b;">TB VACT</div>
+              </div>
+            </div>
+            <div class="m-stat-row">
+              <span>TV: <strong>${c.tv}</strong></span>
+              <span>TA: <strong>${c.ta}</strong></span>
+              <span>Toán: <strong>${c.toan}</strong></span>
+              <span>Logic: <strong>${c.logic}</strong></span>
+              <span>SLKH: <strong>${c.slkh}</strong></span>
+            </div>
+          </div>
+        `).join('');
+        document.getElementById('bghDgnlEmpty').style.display = 'none';
+        document.getElementById('bghDgnlTitle').textContent =
+          `Thống kê Kết quả Kỳ thi V-ACT Khối 12 — Lần 1 (Đợt ${dg.dotThi})`;
+
+        const renderVactStudentTable_ = (list) => {
+          const head = `<tr><th>Hạng K12</th><th class="left">Họ và tên</th><th>Lớp</th><th>Điểm VACT</th><th>Điểm thô</th><th>Tiếng Việt</th><th>Tiếng Anh</th><th>Toán</th><th>Logic</th><th>SL KH</th></tr>`;
+          const body = list.map(st => {
+            const safeLop = escapeJs(st.lop);
+            const safeName = escapeJs(st.hoTen);
+            return `<tr>
+              <td><strong>#${st.rankKhoi || '-'}</strong></td>
+              <td class="left"><div><strong>${escapeHtml(st.hoTen)}</strong></div><div class="no-print"><button type="button" class="btn-cv-inline" onclick="openStudentFromStaff('${safeLop}', '${safeName}')">Xem CV →</button></div></td>
+              <td><strong>${escapeHtml(st.lop)}</strong></td>
+              <td class="tb-cell">${st.diemVact}</td>
+              <td>${st.diemTho !== null && st.diemTho !== undefined ? st.diemTho : '-'}</td>
+              <td>${st.tv !== null && st.tv !== undefined ? st.tv : '-'}</td>
+              <td>${st.ta !== null && st.ta !== undefined ? st.ta : '-'}</td>
+              <td>${st.toan !== null && st.toan !== undefined ? st.toan : '-'}</td>
+              <td>${st.logic !== null && st.logic !== undefined ? st.logic : '-'}</td>
+              <td>${st.slkh !== null && st.slkh !== undefined ? st.slkh : '-'}</td>
+            </tr>`;
+          }).join('');
+          return `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+        };
+
+        const topSec = document.getElementById('bghDgnlTopSection');
+        if (dg.topStudents && dg.topStudents.length) {
+          topSec.style.display = 'block';
+          document.getElementById('bghDgnlTopWrap').innerHTML = renderVactStudentTable_(dg.topStudents);
+        } else {
+          topSec.style.display = 'none';
+        }
+
+        const supSec = document.getElementById('bghDgnlSupportSection');
+        if (dg.needSupport && dg.needSupport.length) {
+          supSec.style.display = 'block';
+          document.getElementById('bghDgnlSupportWrap').innerHTML = renderVactStudentTable_(dg.needSupport);
+        } else {
+          supSec.style.display = 'none';
+        }
+      } else {
+        bghDgnlSec.style.display = 'none';
+        document.getElementById('bghDgnlEmpty').style.display = 'block';
+      }
+
+      const sub8 = [['toan','Toán'],['van','Văn'],['anh','Anh'],['ly','Lý'],['hoa','Hóa'],['sinh','Sinh'],['su','Sử'],['dia','Địa']];
+
+      // 1. Theo Khối (Desktop + Mobile)
+      const gradeHead = `<tr><th>Khối</th><th>Cấp</th><th>Số HS</th>${sub8.map(x => `<th>${x[1]}</th>`).join('')}<th>ĐTB Chung</th><th>≥ 8,0</th><th>&lt; 6,5</th></tr>`;
+      const gradeBody = (d.byGrade || []).map(g => `
+        <tr>
+          <td><strong>${escapeHtml(g.khoi)}</strong></td>
+          <td>${escapeHtml(g.capHoc)}</td>
+          <td>${g.studentCount}</td>
+          ${sub8.map(([k]) => `<td>${fmt2(g[k])}</td>`).join('')}
+          <td class="tb-cell">${fmt2(g.diemTB)}</td>
+          <td class="diff-up">${g.highCount}</td>
+          <td class="diff-down">${g.lowCount}</td>
+        </tr>
+      `).join('');
+      const tot = d.schoolTotalRow || {};
+      const totalRow = `
+        <tr class="total-row">
+          <td>${escapeHtml(tot.khoi || 'TOÀN TRƯỜNG')}</td>
+          <td>${escapeHtml(tot.capHoc || 'K6–K12')}</td>
+          <td>${tot.studentCount || 0}</td>
+          ${sub8.map(([k]) => `<td>${fmt2(tot[k])}</td>`).join('')}
+          <td>${fmt2(tot.diemTB)}</td>
+          <td>${tot.highCount || 0}</td>
+          <td>${tot.lowCount || 0}</td>
+        </tr>
+      `;
+      document.getElementById('bghGradeTableWrap').innerHTML = `<table><thead>${gradeHead}</thead><tbody>${gradeBody}${totalRow}</tbody></table>`;
+
+      const gradeMobileCards = [
+        renderBghSummaryCard(tot, true),
+        ...(d.byGrade || []).map(g => renderBghSummaryCard(g, false))
+      ].join('');
+      document.getElementById('bghGradeMobileWrap').innerHTML = gradeMobileCards;
+
+      // 2. Theo Phân ban THPT (Desktop + Mobile)
+      const trackHead = `<tr><th>Phân ban THPT</th><th>Số HS</th>${sub8.map(x => `<th>${x[1]}</th>`).join('')}<th>ĐTB Ban</th><th>≥ 8,0</th><th>&lt; 6,5</th></tr>`;
+      const trackBody = (d.byTrack || []).map(t => `
+        <tr>
+          <td><strong>${escapeHtml(t.phanBan)}</strong></td>
+          <td>${t.studentCount}</td>
+          ${sub8.map(([k]) => `<td>${fmt2(t[k])}</td>`).join('')}
+          <td class="tb-cell">${fmt2(t.diemTB)}</td>
+          <td class="diff-up">${t.highCount}</td>
+          <td class="diff-down">${t.lowCount}</td>
+        </tr>
+      `).join('');
+      document.getElementById('bghTrackTableWrap').innerHTML = `<table><thead>${trackHead}</thead><tbody>${trackBody}</tbody></table>`;
+
+      document.getElementById('bghTrackMobileWrap').innerHTML = (d.byTrack || []).map(t => `
+        <div class="m-card">
+          <div class="m-card-head">
+            <div>
+              <div class="m-card-title">Phân ban ${escapeHtml(t.phanBan)}</div>
+              <div class="m-card-sub">${t.studentCount} học sinh · THPT</div>
+            </div>
+            <div class="m-card-score-box">
+              <div class="m-card-tb">${fmt2(t.diemTB)}</div>
+              <div class="m-card-diff" style="color:#64748b;">ĐTB Ban</div>
+            </div>
+          </div>
+          ${renderMobileScoreGrid(sub8, t, true)}
+          <div class="m-stat-row">
+            <span class="diff-up">≥ 8,0: ${t.highCount} HS</span>
+            <span class="diff-down">&lt; 6,5: ${t.lowCount} HS</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 3. Theo từng Lớp
+      renderBghCharts_(d);
+      document.getElementById('bghGradeFilter').value = 'ALL';
+      renderBghClassTable();
+      switchBghTab(state.bghActiveTab || 'nangluc');
+    }
+
+    function renderBghSummaryCard(item, isTotal) {
+      const subs = item.capHoc === 'THCS'
+        ? [['toan','Toán'],['van','Văn'],['anh','Tiếng Anh']]
+        : [['toan','Toán'],['van','Văn'],['anh','Anh'],['ly','Lý'],['hoa','Hóa'],['sinh','Sinh'],['su','Sử'],['dia','Địa']];
+      return `
+        <div class="m-card ${isTotal ? 'm-card-highlight' : ''}">
+          <div class="m-card-head">
+            <div>
+              <div class="m-card-title">${escapeHtml(item.khoi || 'TOÀN TRƯỜNG')}</div>
+              <div class="m-card-sub">${escapeHtml(item.capHoc || '')} · ${item.studentCount || 0} học sinh</div>
+            </div>
+            <div class="m-card-score-box">
+              <div class="m-card-tb">${fmt2(item.diemTB)}</div>
+              <div class="m-card-diff" style="color:#64748b;">ĐTB chung</div>
+            </div>
+          </div>
+          ${renderMobileScoreGrid(subs, item, true)}
+          <div class="m-stat-row">
+            <span class="diff-up">Đạt ≥ 8,0: ${item.highCount || 0} HS</span>
+            <span class="diff-down">Cần lưu ý (&lt; 6,5): ${item.lowCount || 0} HS</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBghClassTable() {
+      const d = state.bghData;
+      if (!d) return;
+      const gFilter = document.getElementById('bghGradeFilter').value;
+      const rows = (d.byClass || []).filter(c => gFilter === 'ALL' || c.khoi === gFilter);
+      renderBghClassChart_(rows, gFilter, d.schoolSummary ? d.schoolSummary.avgScore : null);
+      const sub8 = [['toan','Toán'],['van','Văn'],['anh','Anh'],['ly','Lý'],['hoa','Hóa'],['sinh','Sinh'],['su','Sử'],['dia','Địa']];
+
+      // Desktop
+      const head = `<tr><th>Lớp</th><th>Khối</th><th>Ban</th><th>GVCN</th><th>Số HS</th>${sub8.map(x => `<th>${x[1]}</th>`).join('')}<th>ĐTB Lớp</th><th class="no-print">Chi tiết</th></tr>`;
+      const body = rows.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.lop)}</strong></td>
+          <td>${escapeHtml(c.khoi)}</td>
+          <td>${escapeHtml(c.phanBan)}</td>
+          <td class="left">${escapeHtml(c.gvcn)}</td>
+          <td>${c.studentCount}</td>
+          ${sub8.map(([k]) => `<td>${fmt2(c[k])}</td>`).join('')}
+          <td class="tb-cell">${fmt2(c.diemTB)}</td>
+          <td class="no-print"><button type="button" class="btn-link" onclick="openClassFromBgh('${escapeJs(c.lop)}')">Xem lớp</button></td>
+        </tr>
+      `).join('');
+      document.getElementById('bghClassTableWrap').innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+
+      // Mobile Portrait Cards
+      document.getElementById('bghClassMobileWrap').innerHTML = rows.map(c => {
+        const subs = getSubjectsByLevel(c.capHoc);
+        return `
+          <div class="m-card">
+            <div class="m-card-head">
+              <div>
+                <div class="m-card-title">Lớp ${escapeHtml(c.lop)} <span style="font-size:14px;font-weight:600;color:#64748b;">(${escapeHtml(c.phanBan)})</span></div>
+                <div class="m-card-sub">GVCN: ${escapeHtml(c.gvcn)} · ${c.studentCount} HS</div>
+              </div>
+              <div class="m-card-score-box">
+                <div class="m-card-tb">${fmt2(c.diemTB)}</div>
+                <div class="m-card-diff" style="color:#64748b;">ĐTB lớp</div>
+              </div>
+            </div>
+            ${renderMobileScoreGrid(subs, c, true)}
+            <button type="button" class="m-action-btn" onclick="openClassFromBgh('${escapeJs(c.lop)}')">Xem danh sách lớp ${escapeHtml(c.lop)} →</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function reloadBghMonth() {
+      const m = document.getElementById('bghMonthSelect').value;
+      if (state.isDemo) return;
+      if (clientCache.bgh[m]) {
+        renderBghDashboard(clientCache.bgh[m]);
+        return;
+      }
+      const mSel = document.getElementById('bghMonthSelect');
+      mSel.disabled = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          mSel.disabled = false;
+          if (res && res.ok) {
+            clientCache.bgh[m] = res.data;
+            renderBghDashboard(res.data);
+          }
+        })
+        .withFailureHandler(() => { mSel.disabled = false; })
+        .getPrincipalDashboard(state.passcode, m);
+    }
+
+    function openClassFromBgh(lop) {
+      if (state.isDemo) {
+        state.gvcnReturnView = 'bghView';
+        previewDemo('gvcn', true);
+        return;
+      }
+      const m = document.getElementById('bghMonthSelect').value;
+      const cacheKey = lop + '|' + m;
+      if (clientCache.gvcn[cacheKey]) {
+        state.gvcnLop = lop;
+        state.gvcnReturnView = 'bghView';
+        renderGvcnDashboard(clientCache.gvcn[cacheKey]);
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.ok) return alert((res && res.message) || 'Không tải được dữ liệu lớp.');
+          clientCache.gvcn[cacheKey] = res.data;
+          state.gvcnLop = lop;
+          state.gvcnReturnView = 'bghView';
+          renderGvcnDashboard(res.data);
+        })
+        .getClassDashboard(lop, state.passcode, m);
+    }
+
+    function forceRefreshData(scope) {
+      if (state.isDemo || !isGas) return;
+      const btnId = scope === 'bgh' ? 'bghRefreshBtn' : 'gvcnRefreshBtn';
+      setBtnLoading(btnId, true, 'Đang làm mới...');
+      clearClientCache();
+      google.script.run
+        .withSuccessHandler(() => {
+          if (scope === 'bgh') {
+            const m = document.getElementById('bghMonthSelect').value;
+            google.script.run
+              .withSuccessHandler(res => {
+                setBtnLoading(btnId, false, '↻ Làm mới');
+                if (res && res.ok) {
+                  clientCache.bgh[res.data.selectedMonth] = res.data;
+                  renderBghDashboard(res.data);
+                }
+              })
+              .withFailureHandler(() => setBtnLoading(btnId, false, '↻ Làm mới'))
+              .getPrincipalDashboard(state.passcode, m);
+          } else {
+            const m = document.getElementById('gvcnMonthSelect').value;
+            google.script.run
+              .withSuccessHandler(res => {
+                setBtnLoading(btnId, false, '↻ Làm mới');
+                if (res && res.ok) {
+                  clientCache.gvcn[state.gvcnLop + '|' + res.data.selectedMonth] = res.data;
+                  renderGvcnDashboard(res.data);
+                }
+              })
+              .withFailureHandler(() => setBtnLoading(btnId, false, '↻ Làm mới'))
+              .getClassDashboard(state.gvcnLop, state.passcode, m);
+          }
+        })
+        .withFailureHandler(() => setBtnLoading(btnId, false, '↻ Làm mới'))
+        .clearDataCache();
+    }
+
+    // ===== XUẤT EXCEL (CSV UTF-8 BOM) TỨC THÌ TẠI TRÌNH DUYỆT (< 10ms) =====
+    function downloadCsv_(filename, rows) {
+      const csvLines = rows.map(cols =>
+        cols.map(v => {
+          const s = (v === null || v === undefined) ? '' : String(v);
+          return /[",;\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        }).join(',')
+      );
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportGvcnCsv() {
+      const d = state.gvcnData;
+      if (!d || !d.students) return;
+      const rows = getFilteredGvcnRows(d);
+      const subjects = resolveDisplaySubjects(d.classInfo ? d.classInfo.capHoc : '', d.activeSubjects, d.students);
+      const isThpt = d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT';
+      const header = ['STT', 'Họ và tên', ...subjects.map(s => s[1]), 'Điểm TB', 'Chênh lệch', 'Môn cần cải thiện'];
+      if (isThpt) header.push('Trường ĐH', 'Ngành', 'Phương thức & Trọng số', 'Điểm XT hiện tại', 'Điểm chuẩn', '% Đạt ĐH', 'Mức độ phù hợp');
+      if (d.isK12 && d.dgnlSummary) header.push('Điểm ĐGNL VACT (' + d.dgnlSummary.dotThi + ')', 'Hạng khối ĐGNL');
+      header.push('Nhận xét đề xuất');
+
+      const out = [header];
+      rows.forEach((r, idx) => {
+        const line = [
+          idx + 1,
+          r.hoTen,
+          ...subjects.map(([k]) => r[k] !== null && r[k] !== undefined ? r[k] : ''),
+          r.diemTB !== null && r.diemTB !== undefined ? r.diemTB : '',
+          r.chenhLech !== null && r.chenhLech !== undefined ? r.chenhLech : '',
+          r.monCanCaiThien || ''
+        ];
+        if (isThpt) {
+          const u = r.uniBrief;
+          const curS = u ? ((u.currentScore !== null && u.currentScore !== undefined) ? u.currentScore : u.current30) : '';
+          const tgtS = u ? ((u.targetScore !== null && u.targetScore !== undefined) ? u.targetScore : u.target30) : '';
+          line.push(u ? u.truong : '', u ? u.nganh : '', u ? (u.methodShort || '') : '', curS !== null && curS !== '' ? curS + '/' + (u.scale || 30) : '', tgtS !== null && tgtS !== '' ? tgtS + '/' + (u.scale || 30) : '', (u && u.completionPct !== null) ? u.completionPct + '%' : '', u ? u.tier : '');
+        }
+        if (d.isK12 && d.dgnlSummary) {
+          line.push(r.dgnlBrief ? r.dgnlBrief.diemVact : 'Chưa ĐK', r.dgnlBrief ? r.dgnlBrief.rankKhoi : '');
+        }
+        line.push(r.nhanXet || '');
+        out.push(line);
+      });
+      const lopName = (d.classInfo && d.classInfo.lop) ? d.classInfo.lop : 'Lop';
+      const monthSlug = (d.selectedMonth || '').replace('/', '-');
+      downloadCsv_(`BangDiem_${lopName}_Thang_${monthSlug}.csv`, out);
+    }
+
+    function exportBghCsv() {
+      const d = state.bghData;
+      if (!d) return;
+      if (state.bghActiveTab === 'vact' && d.dgnlK12 && d.dgnlK12.summary) {
+        const dg = d.dgnlK12;
+        const outV = [
+          ['THỐNG KÊ KẾT QUẢ KỲ THI V-ACT KHỐI 12 LẦN 1 - ĐỢT ' + (dg.dotThi || '')],
+          [],
+          ['1. TỔNG HỢP THEO LỚP KHỐI 12'],
+          ['Lớp', 'HS dự thi', 'TB Thô', 'TB VACT', 'Cao nhất', 'Thấp nhất', '≥ 900', '< 600', 'Tiếng Việt', 'Tiếng Anh', 'Toán', 'Logic', 'SL KH']
+        ];
+        (dg.byClass || []).forEach(c => {
+          outV.push([c.lop, c.count, c.avgTho, c.avgVact, c.maxVact, c.minVact, c.high900, c.low600, c.tv, c.ta, c.toan, c.logic, c.slkh]);
+        });
+        const ds = dg.summary;
+        outV.push(['TOÀN KHỐI 12', ds.count, ds.avgTho, ds.avgVact, ds.maxVact, ds.minVact, ds.high900, ds.low600, ds.tv, ds.ta, ds.toan, ds.logic, ds.slkh]);
+        if (dg.topStudents && dg.topStudents.length) {
+          outV.push([], ['2. TOP 10 HỌC SINH ĐIỂM V-ACT CAO NHẤT KHỐI 12']);
+          outV.push(['Hạng K12', 'Họ và tên', 'Lớp', 'Điểm VACT', 'Điểm thô', 'Tiếng Việt', 'Tiếng Anh', 'Toán', 'Logic', 'SL KH']);
+          dg.topStudents.forEach(st => outV.push([st.rankKhoi, st.hoTen, st.lop, st.diemVact, st.diemTho, st.tv, st.ta, st.toan, st.logic, st.slkh]));
+        }
+        downloadCsv_(`ThongKe_VACT_K12_Lan1_${(dg.dotThi || '').replace('/', '-')}.csv`, outV);
+        return;
+      }
+      const gFilter = document.getElementById('bghGradeFilter').value;
+      const classRows = (d.byClass || []).filter(c => gFilter === 'ALL' || c.khoi === gFilter);
+      const out = [
+        ['BẢNG TỔNG KẾT ĐIỂM TOÀN TRƯỜNG - THÁNG ' + (d.selectedMonth || '')],
+        [],
+        ['1. TỔNG HỢP THEO KHỐI'],
+        ['Khối', 'Cấp', 'Số HS', 'Toán', 'Văn', 'Anh', 'Lý', 'Hóa', 'Sinh', 'Sử', 'Địa', 'ĐTB Chung', 'HS >= 8.0', 'HS < 6.5']
+      ];
+      (d.byGrade || []).forEach(g => {
+        out.push([g.khoi, g.capHoc, g.studentCount, g.toan, g.van, g.anh, g.ly, g.hoa, g.sinh, g.su, g.dia, g.diemTB, g.highCount, g.lowCount]);
+      });
+      if (d.schoolTotalRow) {
+        const t = d.schoolTotalRow;
+        out.push([t.khoi, t.capHoc, t.studentCount, t.toan, t.van, t.anh, t.ly, t.hoa, t.sinh, t.su, t.dia, t.diemTB, t.highCount, t.lowCount]);
+      }
+      out.push([], ['2. CHI TIẾT THEO LỚP (' + (gFilter === 'ALL' ? 'Tất cả khối' : gFilter) + ')']);
+      out.push(['Lớp', 'Khối', 'Ban', 'GVCN', 'Số HS', 'Toán', 'Văn', 'Anh', 'Lý', 'Hóa', 'Sinh', 'Sử', 'Địa', 'ĐTB Lớp']);
+      classRows.forEach(c => {
+        out.push([c.lop, c.khoi, c.phanBan, c.gvcn, c.studentCount, c.toan, c.van, c.anh, c.ly, c.hoa, c.sinh, c.su, c.dia, c.diemTB]);
+      });
+      const monthSlug = (d.selectedMonth || '').replace('/', '-');
+      downloadCsv_(`TongKet_TruongTriDucCS1_Thang_${monthSlug}.csv`, out);
+    }
+
+
+    function renderUniMiniCell(u) {
+      if (!u) return '<span style="color:#94a3b8;">-</span>';
+      const pctBadge = u.completionPct !== null
+        ? `<span class="tier-badge tier-${u.tierCode}">${u.completionPct}%</span>`
+        : '<span class="tier-badge tier-chuaco">Chưa quy đổi</span>';
+      const curS = (u.currentScore !== null && u.currentScore !== undefined) ? u.currentScore : u.current30;
+      const tgtS = (u.targetScore !== null && u.targetScore !== undefined) ? u.targetScore : u.target30;
+      const sc = u.scale || 30;
+      const scoreInfo = (curS !== null && curS !== undefined && tgtS !== null && tgtS !== undefined)
+        ? `<span style="font-size:13px;color:#334155;margin-left:4px;">${Number(curS).toFixed(1)}/${Number(tgtS).toFixed(1)} (${sc})</span>`
+        : '';
+      const methodInfo = u.methodShort
+        ? `<div style="font-size:12.5px;color:#0369a1;margin-top:2px;">${escapeHtml(u.methodShort)}</div>`
+        : '';
+      return `<div><strong>${escapeHtml(u.truong)}</strong></div><div style="font-size:13.5px;color:#64748b;margin-bottom:3px;">${escapeHtml(u.nganh)}</div><div>${pctBadge}${scoreInfo}</div>${methodInfo}`;
+    }
+
+    function renderUniReadiness(u) {
+      const sec = document.getElementById('uniSection');
+      const wrap = document.getElementById('uniCardWrap');
+      if (!u) {
+        sec.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      sec.style.display = 'block';
+
+      const pct = u.completionPct !== null ? u.completionPct : 0;
+      const pctText = u.completionPct !== null ? `${u.completionPct}%` : 'Chưa đủ dữ liệu';
+      const deltaHtml = (u.pctDelta !== null && u.pctDelta !== undefined)
+        ? (u.pctDelta > 0
+            ? `<span class="diff-up" style="margin-left:8px;font-size:14.5px;">▲ +${u.pctDelta.toFixed(1)}% so với tháng trước</span>`
+            : (u.pctDelta < 0
+                ? `<span class="diff-down" style="margin-left:8px;font-size:14.5px;">▼ ${u.pctDelta.toFixed(1)}% so với tháng trước</span>`
+                : `<span style="margin-left:8px;font-size:14.5px;color:#64748b;">• Ổn định so với tháng trước</span>`))
+        : '';
+
+      const curScore = (u.currentScore !== null && u.currentScore !== undefined) ? u.currentScore : u.current30;
+      const tgtScore = (u.targetScore !== null && u.targetScore !== undefined) ? u.targetScore : u.target30;
+      const scale = u.scale || 30;
+      const gapSummary = (curScore !== null && curScore !== undefined && tgtScore !== null && tgtScore !== undefined)
+        ? `Hiện đạt <strong>${Number(curScore).toFixed(2)}</strong> / <strong>${Number(tgtScore).toFixed(2)}</strong> (thang ${scale} · ${u.gap >= 0 ? `<span class="diff-up">vượt +${u.gap.toFixed(2)}đ</span>` : `<span class="diff-down">còn thiếu ${Math.abs(u.gap).toFixed(2)}đ</span>`})`
+        : `Điểm chuẩn gốc: <strong>${escapeHtml(u.benchRaw)}</strong>`;
+
+      const methodBox = u.formulaNote
+        ? `<div class="uni-method-box"><strong>Phương thức áp dụng:</strong> ${escapeHtml(u.methodShort || '')}<div style="font-size:13.8px;color:#334155;margin-top:2px;">${escapeHtml(u.formulaNote)}</div></div>`
+        : '';
+
+      const compGrid = (u.components && u.components.length)
+        ? `<div class="uni-comp-grid">${u.components.map(c => `
+            <div class="uni-comp-item">
+              <div class="uni-comp-top">
+                <span class="uni-comp-name">${escapeHtml(c.label)}</span>
+                <span class="uni-comp-weight">${escapeHtml(c.weight)}</span>
+              </div>
+              <div class="uni-comp-raw">${escapeHtml(c.rawText)}</div>
+              <div class="uni-comp-contrib">${c.contrib !== null && c.contrib !== undefined ? `Đóng góp: +${Number(c.contrib).toFixed(2)} đ` : '<span style="color:#64748b;font-weight:500;font-size:13.5px;">Phương thức đối chiếu</span>'}</div>
+            </div>
+          `).join('')}</div>`
+        : '';
+
+      const subGrid = (u.subjectBreakdown && u.subjectBreakdown.length)
+        ? `<div class="uni-sub-grid">${u.subjectBreakdown.map(s => `
+            <div class="uni-sub-item">
+              <div class="s-name">${escapeHtml(s.mon)}</div>
+              <div class="s-score">${s.diem.toFixed(1)} <span style="font-size:13px;font-weight:500;color:#64748b;">/ ${s.mucTieu.toFixed(2)}</span></div>
+              <div class="s-gap ${s.chenh >= 0 ? 'diff-up' : 'diff-down'}">${s.chenh >= 0 ? `Vượt +${s.chenh.toFixed(2)}đ` : `Thiếu ${Math.abs(s.chenh).toFixed(2)}đ`}</div>
+            </div>
+          `).join('')}</div>`
+        : '';
+
+      wrap.innerHTML = `
+        <div class="uni-card">
+          <div class="uni-head">
+            <div>
+              <div class="uni-school">🎓 ${escapeHtml(u.truong)}</div>
+              <div class="uni-major">Ngành: ${escapeHtml(u.nganh)}</div>
+              <div class="uni-meta">Tổ hợp: <strong>${escapeHtml(u.toHop)}</strong> · Điểm chuẩn 2026: <strong>${escapeHtml(u.benchRaw)}</strong>${u.calcMethod ? ` · <em>${escapeHtml(u.calcMethod)}</em>` : ''}</div>
+            </div>
+            <span class="tier-badge tier-${escapeHtml(u.tierCode)}">${escapeHtml(u.tier)}</span>
+          </div>
+
+          ${methodBox}
+
+          <div class="uni-progress-wrap">
+            <div class="uni-progress-top">
+              <div><span class="uni-pct">${pctText}</span>${deltaHtml}</div>
+              <div>${gapSummary}</div>
+            </div>
+            <div class="uni-bar-bg">
+              <div class="uni-bar-fill fill-${escapeHtml(u.tierCode)}" style="width:${Math.max(4, Math.min(100, pct))}%"></div>
+            </div>
+          </div>
+
+          ${compGrid}
+          ${subGrid}
+
+          <div class="uni-advice">
+            <strong>Phân tích &amp; Đề xuất cải thiện (${escapeHtml(u.month || 'Mới nhất')}):</strong><br/>
+            ${escapeHtml(u.detailedAdvice)}
+          </div>
+        </div>
+      `;
+    }
+
+
+    function renderDgnlCard(dg) {
+      const sec = document.getElementById('dgnlSection');
+      const wrap = document.getElementById('dgnlCardWrap');
+      if (!dg) {
+        sec.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      sec.style.display = 'block';
+
+      const partsHtml = (dg.parts || []).map(p => `
+        <div class="dgnl-part-box">
+          <div class="p-name">${escapeHtml(p.name)}</div>
+          <div class="p-val">${p.score !== null && p.score !== undefined ? p.score : '-'}</div>
+          <div class="p-max">/ ${p.max} (${p.pct !== null ? p.pct + '%' : '-'})</div>
+          <div class="dgnl-part-bar"><div class="dgnl-part-fill" style="width:${Math.max(4, Math.min(100, p.pct || 0))}%"></div></div>
+        </div>
+      `).join('');
+
+      wrap.innerHTML = `
+        <div class="dgnl-card">
+          <div class="dgnl-head">
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--primary);margin-bottom:2px;">Đợt kiểm tra tháng ${escapeHtml(dg.dotThi)} · Chuẩn VACT – ĐHQG TP.HCM</div>
+              <div class="dgnl-score-big">${dg.diemVact} <span style="font-size:17px;font-weight:600;color:#64748b;">/ 1.200 điểm (${dg.pctTotal}%)</span></div>
+              <div class="dgnl-meta">
+                SBD: <strong>${escapeHtml(dg.sbd || '-')}</strong> · Mã đề: <strong>${escapeHtml(dg.maDe || '-')}</strong> · Điểm thô: <strong>${dg.diemTho}</strong> ·
+                Hạng lớp: <strong>#${dg.rankLop || '-'}</strong> · Hạng toàn khối 12: <strong>#${dg.rankKhoi || '-'}/${dg.totalInGrade || 76}</strong>
+              </div>
+            </div>
+            <span class="tier-badge tier-${escapeHtml(dg.tierCode)}">${escapeHtml(dg.tierLabel)}</span>
+          </div>
+          <div class="dgnl-parts-grid">${partsHtml}</div>
+          <div class="dgnl-note">
+            ${dg.strongest ? `<div><strong class="pill-strong">Phần mạnh nhất:</strong> ${escapeHtml(dg.strongest)}</div>` : ''}
+            ${dg.weakest ? `<div style="margin-top:3px;"><strong class="pill-weak">Phần cần ưu tiên cải thiện:</strong> ${escapeHtml(dg.weakest)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ===== MOBILE SCORE GRID HELPER =====
+    function renderMobileScoreGrid(subjects, rowObj, isAvg) {
+      if (!rowObj) return '';
+      const active = subjects.filter(([k]) => rowObj[k] !== null && rowObj[k] !== undefined);
+      if (!active.length) return '';
+      const chips = active.map(([k, label]) => {
+        const val = Number(rowObj[k]);
+        const txt = isAvg ? val.toFixed(2) : val.toFixed(1);
+        const cls = !isAvg ? (val < 6.5 ? 'low' : (val >= 8.0 ? 'high' : '')) : '';
+        return `<div class="m-score-chip ${cls}"><span class="sub-name">${label}</span><span class="sub-val">${txt}</span></div>`;
+      }).join('');
+      return `<div class="m-score-grid">${chips}</div>`;
+    }
+
+    // ===== NAVIGATION & UTILS =====
+    function showOnlyView(viewId) {
+      document.getElementById('loginView').style.display = viewId === 'loginView' ? 'block' : 'none';
+      ['profileView', 'gvcnView', 'bghView'].forEach(id => {
+        document.getElementById(id).style.display = id === viewId ? 'block' : 'none';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backFromProfile() { showOnlyView(state.profileReturnView || 'loginView'); }
+    function backFromGvcn() { showOnlyView(state.gvcnReturnView || 'loginView'); }
+    function logoutToLogin() { state.passcode = ''; clearClientCache(); showOnlyView('loginView'); }
+
+    function getSubjectsByLevel(capHoc) {
+      return String(capHoc || '').toUpperCase() === 'THPT'
+        ? [['toan','Toán'],['van','Văn'],['anh','Anh'],['ly','Lý'],['hoa','Hóa'],['sinh','Sinh'],['su','Sử'],['dia','Địa']]
+        : [['toan','Toán'],['van','Văn'],['anh','Tiếng Anh']];
+    }
+
+    // Với khối THPT: tự động ẩn hoàn toàn các cột môn mà cả lớp không có điểm
+    function resolveDisplaySubjects(capHoc, activeKeys, fallbackRows) {
+      const base = getSubjectsByLevel(capHoc);
+      if (String(capHoc || '').toUpperCase() !== 'THPT') return base;
+      if (Array.isArray(activeKeys) && activeKeys.length > 0) {
+        const filtered = base.filter(([k]) => activeKeys.includes(k));
+        if (filtered.length > 0) return filtered;
+      }
+      if (Array.isArray(fallbackRows) && fallbackRows.length > 0) {
+        const filtered = base.filter(([k]) => fallbackRows.some(r => r[k] !== null && r[k] !== undefined && Number(r[k]) > 0));
+        if (filtered.length > 0) return filtered;
+      }
+      return base;
+    }
+
+    function formatScoreBadge(val) {
+      if (val === null || val === undefined) return '-';
+      const txt = Number(val).toFixed(1);
+      if (val < 6.5) return `<span class="score-low">${txt}</span>`;
+      if (val >= 8.0) return `<span class="score-high">${txt}</span>`;
+      return txt;
+    }
+
+    function fmt2(v) { return (v === null || v === undefined) ? '-' : Number(v).toFixed(2); }
+
+    function fmtDiff(v) {
+      if (v === null || v === undefined) return '-';
+      const txt = v > 0 ? `+${Number(v).toFixed(2)}` : Number(v).toFixed(2);
+      const cls = v > 0 ? 'diff-up' : (v < 0 ? 'diff-down' : '');
+      return `<span class="${cls}">${txt}</span>`;
+    }
+
+    // ==================== BỘ ĐỒ THỊ MINH HỌA BAN GIÁM HIỆU (SVG TỰ ĐỘNG) ====================
+
+    function buildSvgDonut_(segments, centerTop, centerBottom) {
+      const total = segments.reduce((s, x) => s + (Number(x.value) || 0), 0);
+      if (!total) return '<div style="color:#64748b;font-size:14px;padding:12px 0;">Chưa có dữ liệu.</div>';
+      const R = 64, CX = 85, CY = 85, SW = 24;
+      const C = 2 * Math.PI * R;
+      let offset = 0;
+      const arcs = segments.filter(s => s.value > 0).map(s => {
+        const frac = s.value / total;
+        const len = frac * C;
+        const dash = `${len.toFixed(2)} ${(C - len).toFixed(2)}`;
+        const seg = `<circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${s.color}" stroke-width="${SW}" stroke-dasharray="${dash}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${CX} ${CY})" />`;
+        offset += len;
+        return seg;
+      }).join('');
+
+      const legend = segments.map(s => {
+        const pct = total ? ((s.value / total) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="donut-leg-item">
+            <div class="donut-leg-left"><span class="donut-dot" style="background:${s.color};"></span><span>${escapeHtml(s.label)}</span></div>
+            <div class="donut-leg-val">${s.value} <span style="font-weight:500;color:#64748b;font-size:12.5px;">(${pct}%)</span></div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="donut-layout">
+          <div class="donut-svg-wrap">
+            <svg viewBox="0 0 170 170" preserveAspectRatio="xMidYMid meet">
+              <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#f1f5f9" stroke-width="${SW}" />
+              ${arcs}
+              <text x="${CX}" y="${CY - 2}" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${escapeHtml(centerTop)}</text>
+              <text x="${CX}" y="${CY + 16}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">${escapeHtml(centerBottom)}</text>
+            </svg>
+          </div>
+          <div class="donut-legend">${legend}</div>
+        </div>
+      `;
+    }
+
+    function buildSvgVBar_(items, maxVal, refLine, valueFmt) {
+      const valid = items.filter(x => x.value !== null && x.value !== undefined);
+      if (!valid.length) return '<div style="color:#64748b;font-size:14px;padding:12px 0;">Chưa có dữ liệu.</div>';
+      const W = 520, H = 230, padL = 42, padR = 16, padT = 28, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const yPos = v => padT + plotH - (Math.max(0, Math.min(maxVal, v)) / maxVal) * plotH;
+
+      let grid = '';
+      const steps = maxVal === 10 ? [0, 2, 4, 6, 8, 10] : (maxVal === 1200 ? [0, 300, 600, 900, 1200] : [0, 25, 50, 75, 100]);
+      steps.forEach(v => {
+        const y = yPos(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        grid += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#64748b">${v}</text>`;
+      });
+
+      const slotW = plotW / valid.length;
+      const barW = Math.min(44, Math.max(18, slotW * 0.56));
+      const bars = valid.map((it, i) => {
+        const cx = padL + i * slotW + slotW / 2;
+        const x = cx - barW / 2;
+        const y = yPos(it.value);
+        const bh = Math.max(2, padT + plotH - y);
+        const valTxt = valueFmt ? valueFmt(it.value) : Number(it.value).toFixed(2);
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${it.color || '#1a9bd7'}" />
+          <text x="${cx.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${valTxt}</text>
+          <text x="${cx.toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${escapeHtml(it.label)}</text>
+        `;
+      }).join('');
+
+      let refSvg = '';
+      if (refLine && refLine.value !== null && refLine.value !== undefined) {
+        const ry = yPos(refLine.value);
+        refSvg = `
+          <line x1="${padL}" y1="${ry.toFixed(1)}" x2="${W - padR}" y2="${ry.toFixed(1)}" stroke="${refLine.color || '#d91e26'}" stroke-width="2" stroke-dasharray="6 4" />
+          <rect x="${W - padR - 124}" y="${(ry - 19).toFixed(1)}" width="122" height="17" rx="4" fill="#fff1f2" stroke="#fecdd3" />
+          <text x="${W - padR - 63}" y="${(ry - 7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${refLine.color || '#be123c'}">${escapeHtml(refLine.label)}</text>
+        `;
+      }
+
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}${bars}${refSvg}</svg>`;
+    }
+
+    function buildSvgHBar_(items, maxVal, valueFmt) {
+      const valid = items.filter(x => x.value !== null && x.value !== undefined);
+      if (!valid.length) return '<div style="color:#64748b;font-size:14px;padding:12px 0;">Chưa có dữ liệu.</div>';
+      const rowH = 30;
+      const padL = 94, padR = 62, padT = 8, padB = 10;
+      const W = 540, H = padT + padB + valid.length * rowH;
+      const plotW = W - padL - padR;
+
+      const rowsSvg = valid.map((it, i) => {
+        const y = padT + i * rowH;
+        const frac = Math.max(0, Math.min(1, it.value / maxVal));
+        const bw = Math.max(4, frac * plotW);
+        const valTxt = valueFmt ? valueFmt(it.value) : Number(it.value).toFixed(2);
+        return `
+          <text x="${padL - 8}" y="${y + 19}" text-anchor="end" font-size="12.5" font-weight="700" fill="#334155">${escapeHtml(it.label)}</text>
+          <rect x="${padL}" y="${y + 6}" width="${plotW}" height="18" rx="6" fill="#f1f5f9" />
+          <rect x="${padL}" y="${y + 6}" width="${bw.toFixed(1)}" height="18" rx="6" fill="${it.color || '#1a9bd7'}" />
+          <text x="${(padL + bw + 7).toFixed(1)}" y="${y + 19}" font-size="12.5" font-weight="800" fill="#0f172a">${valTxt}</text>
+        `;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${rowsSvg}</svg>`;
+    }
+
+    function scoreBarColor_(v) {
+      if (v >= 8.0) return '#10b981';
+      if (v >= 7.0) return '#0ea5e9';
+      if (v >= 6.5) return '#f59e0b';
+      return '#ef4444';
+    }
+
+    function renderBghCharts_(d) {
+      const wrap = document.getElementById('bghChartsOverview');
+      if (!wrap) return;
+      const s = d.schoolSummary || {};
+      const tot = d.schoolTotalRow || {};
+      const midCount = Math.max(0, (s.totalStudents || 0) - (s.highCount || 0) - (s.lowCount || 0));
+
+      // Chart 1: ĐTB theo Khối (6 - 12) + đường ĐTB toàn trường
+      const gradeItems = (d.byGrade || []).map(g => ({
+        label: g.khoi.replace('Khối ', 'K'),
+        value: g.diemTB,
+        color: scoreBarColor_(g.diemTB || 0)
+      }));
+      const c1 = `
+        <div class="bgh-chart-card">
+          <div class="bgh-chart-title"><span>📊 Điểm trung bình theo Khối (K6 – K12)</span></div>
+          <div class="bgh-chart-sub">So sánh mặt bằng ĐTB từng khối với ngưỡng chung toàn trường (${fmt2(s.avgScore)})</div>
+          ${buildSvgVBar_(gradeItems, 10, s.avgScore ? { value: s.avgScore, label: 'TB Trường: ' + Number(s.avgScore).toFixed(2), color: '#d91e26' } : null)}
+        </div>
+      `;
+
+      // Chart 2: Donut Cơ cấu Xếp loại Toàn trường
+      const c2 = `
+        <div class="bgh-chart-card">
+          <div class="bgh-chart-title"><span>🍩 Cơ cấu xếp loại Học lực Toàn trường</span></div>
+          <div class="bgh-chart-sub">Phân bố ${s.totalStudents || 0} học sinh theo 3 nhóm năng lực tháng ${escapeHtml(d.selectedMonth || '')}</div>
+          ${buildSvgDonut_([
+            { label: 'Khá giỏi (≥ 8,0)', value: s.highCount || 0, color: '#10b981' },
+            { label: 'Đạt (6,5 – 7,99)', value: midCount, color: '#0ea5e9' },
+            { label: 'Cần hỗ trợ (< 6,5)', value: s.lowCount || 0, color: '#ef4444' }
+          ], String(s.totalStudents || 0), 'Tổng học sinh')}
+        </div>
+      `;
+
+      // Chart 3: Điểm trung bình 8 môn học Toàn trường
+      const subjList = [
+        ['Toán', tot.toan], ['Văn', tot.van], ['Tiếng Anh', tot.anh],
+        ['Lý', tot.ly], ['Hóa', tot.hoa], ['Sinh', tot.sinh], ['Sử', tot.su], ['Địa', tot.dia]
+      ].filter(x => x[1] !== null && x[1] !== undefined).map(([lbl, val]) => ({
+        label: lbl,
+        value: val,
+        color: scoreBarColor_(val)
+      }));
+      const c3 = `
+        <div class="bgh-chart-card">
+          <div class="bgh-chart-title"><span>📚 Mặt bằng Điểm TB theo Môn học</span></div>
+          <div class="bgh-chart-sub">Điểm trung bình toàn trường của từng môn (thang 10)</div>
+          ${buildSvgHBar_(subjList, 10, v => Number(v).toFixed(2))}
+        </div>
+      `;
+
+      // Chart 4: Sẵn sàng Đại học (THPT) HOẶC So sánh Phân ban TN1-TN2-TN3
+      let c4 = '';
+      if (d.uniStats && d.uniStats.totalEvaluated > 0) {
+        const u = d.uniStats;
+        c4 = `
+          <div class="bgh-chart-card">
+            <div class="bgh-chart-title"><span>🎓 Tỷ lệ Sẵn sàng Đại học (Khối THPT)</span></div>
+            <div class="bgh-chart-sub">TB hoàn thành mục tiêu: <strong>${u.avgPct}%</strong> (${u.totalEvaluated} HS có nguyện vọng)</div>
+            ${buildSvgDonut_([
+              { label: 'Đạt mục tiêu', value: u.dat || 0, color: '#10b981' },
+              { label: 'Khả thi cao (≥90%)', value: u.khathi || 0, color: '#0ea5e9' },
+              { label: 'Cần tăng tốc (75–89%)', value: u.tangtoc || 0, color: '#f59e0b' },
+              { label: 'Nguy cơ cao (<75%)', value: u.nguyco || 0, color: '#ef4444' }
+            ], u.avgPct + '%', 'TB mục tiêu')}
+          </div>
+        `;
+      } else {
+        const trackItems = (d.byTrack || []).map(t => ({
+          label: t.phanBan,
+          value: t.diemTB,
+          color: scoreBarColor_(t.diemTB || 0)
+        }));
+        c4 = `
+          <div class="bgh-chart-card">
+            <div class="bgh-chart-title"><span>🧭 So sánh ĐTB theo Phân ban THPT</span></div>
+            <div class="bgh-chart-sub">Mặt bằng học lực giữa 3 phân ban TN1 – TN2 – TN3</div>
+            ${buildSvgVBar_(trackItems, 10, null)}
+          </div>
+        `;
+      }
+
+      wrap.innerHTML = c1 + c2 + c3 + c4;
+
+      // Chart 5 & 6 (nếu có dữ liệu ĐGNL Khối 12): Điểm V-ACT theo lớp 12 + Hồ sơ 5 phần thi
+      const dgWrap = document.getElementById('bghDgnlChartsWrap');
+      if (dgWrap && d.dgnlK12 && d.dgnlK12.summary && d.dgnlK12.summary.count > 0) {
+        const dg = d.dgnlK12;
+        const clsItems = (dg.byClass || []).map(c => ({
+          label: c.lop,
+          value: c.avgVact,
+          color: c.avgVact >= 800 ? '#10b981' : (c.avgVact >= 700 ? '#0ea5e9' : '#f59e0b')
+        }));
+        const partItems = [
+          { label: 'Tiếng Việt', value: dg.summary.tv !== null ? Math.round((dg.summary.tv / 300) * 1000) / 10 : null, color: '#0ea5e9' },
+          { label: 'Tiếng Anh', value: dg.summary.ta !== null ? Math.round((dg.summary.ta / 300) * 1000) / 10 : null, color: '#6366f1' },
+          { label: 'Toán học', value: dg.summary.toan !== null ? Math.round((dg.summary.toan / 300) * 1000) / 10 : null, color: '#10b981' },
+          { label: 'Logic & PTSL', value: dg.summary.logic !== null ? Math.round((dg.summary.logic / 120) * 1000) / 10 : null, color: '#f59e0b' },
+          { label: 'Suy luận KH', value: dg.summary.slkh !== null ? Math.round((dg.summary.slkh / 180) * 1000) / 10 : null, color: '#ec4899' }
+        ];
+        const t = dg.tiers || {
+          xuatsac: dg.summary.high900 || 0,
+          khagioi: 0,
+          tbkha: Math.max(0, (dg.summary.count || 0) - (dg.summary.high900 || 0) - (dg.summary.low600 || 0)),
+          cancaithien: dg.summary.low600 || 0
+        };
+        dgWrap.innerHTML = `
+          <div class="bgh-chart-card">
+            <div class="bgh-chart-title"><span>🎯 Điểm TB V-ACT theo từng Lớp 12</span></div>
+            <div class="bgh-chart-sub">Thang 1.200 điểm · Đường đứt nét là TB toàn Khối 12 (${dg.summary.avgVact})</div>
+            ${buildSvgVBar_(clsItems, 1200, { value: dg.summary.avgVact, label: 'TB K12: ' + dg.summary.avgVact, color: '#d91e26' }, v => Math.round(v))}
+          </div>
+          <div class="bgh-chart-card">
+            <div class="bgh-chart-title"><span>🍩 Phân tầng kết quả V-ACT Khối 12</span></div>
+            <div class="bgh-chart-sub">Cơ cấu ${dg.summary.count} học sinh dự thi Lần 1 theo 4 mức điểm chuẩn ĐHQG</div>
+            ${buildSvgDonut_([
+              { label: 'Xuất sắc (≥ 900)', value: t.xuatsac || 0, color: '#10b981' },
+              { label: 'Khá – Giỏi (750–899)', value: t.khagioi || 0, color: '#0ea5e9' },
+              { label: 'TB Khá (600–749)', value: t.tbkha || 0, color: '#f59e0b' },
+              { label: 'Cần cải thiện (< 600)', value: t.cancaithien || 0, color: '#ef4444' }
+            ], String(dg.summary.avgVact), 'TB Khối 12')}
+          </div>
+          <div class="bgh-chart-card full-span">
+            <div class="bgh-chart-title"><span>🧩 Hồ sơ năng lực 5 phần thi V-ACT toàn Khối 12 (%)</span></div>
+            <div class="bgh-chart-sub">Tỷ lệ % điểm trung bình trên tổng điểm tối đa của từng phần thi</div>
+            ${buildSvgHBar_(partItems, 100, v => Number(v).toFixed(1) + '%')}
+          </div>
+        `;
+      } else if (dgWrap) {
+        dgWrap.innerHTML = '';
+      }
+    }
+
+    function renderBghClassChart_(rows, gFilter, schoolAvg) {
+      const box = document.getElementById('bghClassChartWrap');
+      if (!box) return;
+      const valid = (rows || []).filter(c => c.diemTB !== null && c.diemTB !== undefined)
+        .slice().sort((a, b) => b.diemTB - a.diemTB);
+      if (!valid.length) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      let displayRows = valid;
+      let subtitle = `Xếp hạng ĐTB ${valid.length} lớp (${gFilter === 'ALL' ? 'Toàn trường' : gFilter})`;
+      if (gFilter === 'ALL' && valid.length > 14) {
+        displayRows = valid.slice(0, 8).concat(valid.slice(-5));
+        subtitle = `Top 8 lớp ĐTB cao nhất & 5 lớp cần hỗ trợ thêm (chọn từng Khối ở bộ lọc để xem toàn bộ lớp trong khối)`;
+      }
+      const items = displayRows.map(c => ({
+        label: c.lop,
+        value: c.diemTB,
+        color: scoreBarColor_(c.diemTB)
+      }));
+      box.innerHTML = `
+        <div class="bgh-chart-title"><span>🏆 Biểu đồ Xếp hạng Điểm TB theo Lớp</span>${schoolAvg ? `<span style="font-size:13px;font-weight:700;color:#1262a8;">TB Trường: ${Number(schoolAvg).toFixed(2)}</span>` : ''}</div>
+        <div class="bgh-chart-sub">${escapeHtml(subtitle)}</div>
+        ${buildSvgHBar_(items, 10, v => Number(v).toFixed(2))}
+      `;
+    }
+
+    function renderChart(records) {
+      const box = document.getElementById('chartBox');
+      const pts = records.filter(r => r.diemTB !== null);
+      if (!pts.length) {
+        box.innerHTML = '<div style="text-align:center;color:#64748b;font-size:15px;">Chưa đủ dữ liệu vẽ biểu đồ.</div>';
+        return;
+      }
+      const W = 720, H = 190, padL = 42, padR = 30, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xPos = i => pts.length === 1 ? padL + plotW / 2 : padL + (i / (pts.length - 1)) * plotW;
+      const yPos = v => padT + plotH - (Math.max(0, Math.min(10, v)) / 10) * plotH;
+
+      let grid = '';
+      [0, 2, 4, 6, 8, 10].forEach(v => {
+        const y = yPos(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${v}</text>`;
+      });
+
+      const poly = pts.map((r, i) => `${xPos(i)},${yPos(r.diemTB)}`).join(' ');
+      const dots = pts.map((r, i) => {
+        const cx = xPos(i), cy = yPos(r.diemTB);
+        return `
+          <circle cx="${cx}" cy="${cy}" r="5" fill="#d91e26" stroke="#fff" stroke-width="2" />
+          <text x="${cx}" y="${cy - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#1262a8">${r.diemTB.toFixed(2)}</text>
+          <text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11.5" fill="#475569">${escapeHtml(r.thang)}</text>
+        `;
+      }).join('');
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}${pts.length > 1 ? `<polyline fill="none" stroke="#1a9bd7" stroke-width="3" points="${poly}" />` : ''}${dots}</svg>`;
+    }
+
+    function setBtnLoading(id, loading, text) {
+      const btn = document.getElementById(id);
+      btn.disabled = loading;
+      btn.textContent = text;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorBox');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    function hideError() { document.getElementById('errorBox').style.display = 'none'; }
+    function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function escapeJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+    // ===== DỮ LIỆU MINH HỌA KHI XEM TRƯỚC NGOÀI APPS SCRIPT =====
+    function previewDemo(mode, keepReturn) {
+      state.isDemo = true;
+      if (mode === 'parent') {
+        if (!keepReturn) state.profileReturnView = 'loginView';
+        renderProfile({
+          hoTen: 'VŨ THẾ ANH', lop: '11A1', khoi: 'Khối 11', capHoc: 'THPT',
+          gioiTinh: 'Nam', ngaySinh: '15/08/2010', cheDo: 'BT', phanBan: 'TN1', toHop: '', gvcn: 'LÊ XUÂN VŨ', photoUrl: '',
+          averages: { toan: 5.93, hoa: 7.15, sinh: 7.31, diemTB: 6.80 },
+          uniReadiness: {
+            truong: 'Đại học Y Dược TP.HCM', nganh: 'Răng Hàm Mặt', toHop: 'B00', benchRaw: '27,11/30',
+            target30: 27.6, month: '11/2026', current30: 23.15, calcMethod: 'Tổng 3 môn tổ hợp B00',
+            gap: -4.45, completionPct: 83.9, prevPct: 73.9, pctDelta: 10.0,
+            tier: 'Cần tăng tốc', tierCode: 'tangtoc', perSubjectTarget: 9.2,
+            subjectBreakdown: [
+              { mon: 'Toán', diem: 7.5, mucTieu: 9.2, chenh: -1.7 },
+              { mon: 'Hóa', diem: 5.9, mucTieu: 9.2, chenh: -3.3 },
+              { mon: 'Sinh', diem: 9.75, mucTieu: 9.2, chenh: 0.55 }
+            ],
+            detailedAdvice: 'Ước lượng đã hoàn thành 83.9% lộ trình vào ngành Răng Hàm Mặt (Đại học Y Dược TP.HCM). Hiện đạt 23.15/27.60 điểm — còn thiếu 4.45 điểm (trung bình cần tăng ~1.48 điểm/môn). Tiến độ tích cực: tăng +10.0% so với tháng 10/2026. Ưu tiên cải thiện trước (so với ngưỡng TB 9.20đ/môn): Hóa (5.9đ, còn thiếu 3.30đ); Toán (7.5đ, còn thiếu 1.70đ). Môn đang là điểm tựa tốt: Sinh (9.8đ).'
+          },
+          records: [
+            { thang: '08/2026', toan: 4.6, hoa: 7.5, sinh: 6.25, diemTB: 6.12, chenhLech: null, monCanCaiThien: 'Toán (4,6), Sinh (6,3)', monTheManh: '', nhanXet: 'Chưa có dữ liệu tháng trước. Cần cải thiện: Toán (4,6), Sinh (6,3)' },
+            { thang: '09/2026', toan: 5.1, hoa: 7.8, sinh: 6.75, diemTB: 6.55, chenhLech: 0.43, monCanCaiThien: 'Toán (5,1)', monTheManh: '', nhanXet: 'Có tiến bộ nhẹ (+0,4). Cần cải thiện: Toán (5,1)' },
+            { thang: '10/2026', toan: 6.5, hoa: 7.4, sinh: 6.5, diemTB: 6.80, chenhLech: 0.25, monCanCaiThien: '', monTheManh: '', nhanXet: 'Có tiến bộ nhẹ (+0,3). Các môn đều đạt mức tốt' },
+            { thang: '11/2026', toan: 7.5, hoa: 5.9, sinh: 9.75, diemTB: 7.72, chenhLech: 0.92, monCanCaiThien: 'Hóa (5,9)', monTheManh: 'Sinh (9,8)', nhanXet: 'Tiến bộ rõ rệt (+0,9). Cần cải thiện: Hóa (5,9)' }
+          ]
+        });
+      } else if (mode === 'gvcn') {
+        if (!keepReturn) state.gvcnReturnView = 'loginView';
+        renderGvcnDashboard({
+          classInfo: { lop: '11A1', khoi: 'Khối 11', capHoc: 'THPT', phanBan: 'TN1', gvcn: 'LÊ XUÂN VŨ' },
+          availableMonths: ['08/2026', '09/2026', '10/2026', '11/2026'],
+          selectedMonth: '11/2026',
+          summary: { totalStudents: 33, avgScore: 7.45, highCount: 11, lowCount: 4 },
+          subjectAverages: { toan: 7.30, hoa: 7.10, sinh: 7.95, diemTB: 7.45 },
+          students: [
+            { hoTen: 'BẠCH NGỌC HOÀNG YẾN', gioiTinh: 'Nữ', cheDo: 'BT', toan: 8.4, hoa: 8.1, sinh: 8.6, diemTB: 8.37, chenhLech: 0.32, monCanCaiThien: '', nhanXet: 'Tiến bộ đều. Các môn đều đạt mức tốt.' },
+            { hoTen: 'VŨ THẾ ANH', gioiTinh: 'Nam', cheDo: 'BT', toan: 7.5, hoa: 5.9, sinh: 9.75, diemTB: 7.72, chenhLech: 0.92, monCanCaiThien: 'Hóa (5,9)', nhanXet: 'Tiến bộ rõ rệt (+0,9). Cần cải thiện: Hóa (5,9)' },
+            { hoTen: 'NGUYỄN MINH KHANG', gioiTinh: 'Nam', cheDo: 'NT', toan: 5.8, hoa: 6.2, sinh: 6.4, diemTB: 6.13, chenhLech: -0.25, monCanCaiThien: 'Toán (5,8), Hóa (6,2), Sinh (6,4)', nhanXet: 'Giảm nhẹ so với tháng trước. Cần củng cố kiến thức nền.' }
+          ]
+        });
+      } else if (mode === 'bgh') {
+        renderBghDashboard({
+          availableMonths: ['08/2026', '09/2026', '10/2026', '11/2026'],
+          selectedMonth: '11/2026',
+          uniStats: { totalEvaluated: 184, dat: 15, khathi: 29, tangtoc: 73, nguyco: 67, avgPct: 80.1 },
+          schoolSummary: { totalStudents: 883, avgScore: 7.38, highCount: 286, highRate: 32.4, lowCount: 142, lowRate: 16.1 },
+          byGrade: [
+            { khoi: 'Khối 6', capHoc: 'THCS', studentCount: 131, toan: 7.20, van: 7.15, anh: 7.60, diemTB: 7.32, highCount: 41, lowCount: 22 },
+            { khoi: 'Khối 10', capHoc: 'THPT', studentCount: 204, toan: 7.10, van: 7.25, anh: 7.40, ly: 7.05, hoa: 6.95, sinh: 7.50, diemTB: 7.28, highCount: 62, lowCount: 38 },
+            { khoi: 'Khối 11', capHoc: 'THPT', studentCount: 99, toan: 7.35, van: 7.30, anh: 7.55, ly: 7.20, hoa: 7.10, sinh: 7.80, diemTB: 7.45, highCount: 34, lowCount: 15 },
+            { khoi: 'Khối 12', capHoc: 'THPT', studentCount: 193, toan: 7.50, van: 7.45, anh: 7.70, ly: 7.40, hoa: 7.25, sinh: 7.65, diemTB: 7.56, highCount: 72, lowCount: 24 }
+          ],
+          schoolTotalRow: { khoi: 'TOÀN TRƯỜNG', capHoc: 'K6–K12', studentCount: 883, toan: 7.31, van: 7.29, anh: 7.56, diemTB: 7.38, highCount: 286, lowCount: 142 },
+          byTrack: [
+            { phanBan: 'TN1', studentCount: 168, toan: 7.65, hoa: 7.40, sinh: 7.90, diemTB: 7.65, highCount: 68, lowCount: 18 },
+            { phanBan: 'TN2', studentCount: 164, toan: 7.30, ly: 7.25, hoa: 7.10, diemTB: 7.28, highCount: 51, lowCount: 29 },
+            { phanBan: 'TN3', studentCount: 164, van: 7.45, anh: 7.60, su: 7.50, dia: 7.55, diemTB: 7.52, highCount: 49, lowCount: 30 }
+          ],
+          byClass: [
+            { lop: '11A1', khoi: 'Khối 11', capHoc: 'THPT', phanBan: 'TN1', gvcn: 'LÊ XUÂN VŨ', studentCount: 33, toan: 7.30, hoa: 7.10, sinh: 7.95, diemTB: 7.45 },
+            { lop: '12A1', khoi: 'Khối 12', capHoc: 'THPT', phanBan: 'TN1', gvcn: 'HOÀNG THỊ ÁNH PHƯỢNG', studentCount: 27, toan: 7.85, hoa: 7.60, sinh: 8.10, diemTB: 7.85 }
+          ]
+        });
+      }
+    }
+  </script>
+</body>
+</html>
