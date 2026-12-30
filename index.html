@@ -1266,6 +1266,34 @@
       }
     }
 
+    /* === Monthly Rankings === */
+    .rank-cell {
+      white-space: nowrap;
+      font-size: 13.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin: 1px 2px;
+      white-space: nowrap;
+    }
+    .rank-lop { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .rank-khoi { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .rank-ban-lop { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; }
+    .rank-ban-truong { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .m-rank-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 8px;
+    }
+
     /* === PWA Banners (Zalo / Install App / Config) === */
     .pwa-banner {
       display: none;
@@ -1282,40 +1310,11 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
     .pwa-banner.show { display: flex; }
-    .pwa-banner-zalo {
-      background: #fff7ed;
-      border: 1px solid #fdba74;
-      color: #9a3412;
-    }
-    .pwa-banner-install {
-      background: linear-gradient(135deg, #0f2b46 0%, #1262a8 100%);
-      color: #ffffff;
-    }
-    .pwa-banner-config {
-      background: #fef2f2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-    }
-    .pwa-btn-install {
-      background: #ffffff;
-      color: #0f2b46;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-weight: 800;
-      font-size: 13.5px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pwa-btn-close {
-      background: transparent;
-      border: none;
-      color: inherit;
-      opacity: 0.8;
-      font-size: 16px;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
+    .pwa-banner-zalo { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+    .pwa-banner-install { background: linear-gradient(135deg, #0f2b46 0%, #1262a8 100%); color: #ffffff; }
+    .pwa-banner-config { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .pwa-btn-install { background: #ffffff; color: #0f2b46; border: none; border-radius: 8px; padding: 7px 14px; font-weight: 800; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+    .pwa-btn-close { background: transparent; border: none; color: inherit; opacity: 0.8; font-size: 16px; cursor: pointer; padding: 2px 6px; }
   </style>
 </head>
 <body>
@@ -1690,12 +1689,8 @@
       function createRunner(onSuccess, onFailure) {
         return new Proxy({}, {
           get(_target, prop) {
-            if (prop === 'withSuccessHandler') {
-              return (fn) => createRunner(fn, onFailure);
-            }
-            if (prop === 'withFailureHandler') {
-              return (fn) => createRunner(onSuccess, fn);
-            }
+            if (prop === 'withSuccessHandler') return (fn) => createRunner(fn, onFailure);
+            if (prop === 'withFailureHandler') return (fn) => createRunner(onSuccess, fn);
             return function (...args) {
               fetch(GAS_API_URL, {
                 method: 'POST',
@@ -1711,9 +1706,7 @@
                   let data;
                   try { data = JSON.parse(text); }
                   catch (e) { throw new Error('Phản hồi không hợp lệ từ Apps Script. Hãy kiểm tra lại quyền truy cập Web App là "Bất kỳ ai".'); }
-                  if (data && data.__apiError) {
-                    throw new Error(data.__apiError);
-                  }
+                  if (data && data.__apiError) throw new Error(data.__apiError);
                   if (typeof onSuccess === 'function') onSuccess(data ? data.result : null);
                 })
                 .catch((err) => {
@@ -2135,6 +2128,27 @@
       `;
     }
 
+    function renderRankBadges(r, isThpt, compact) {
+      if (!r || (!r.hangLop && !r.hangKhoi && !r.hangBanLop && !r.hangBanTruong)) {
+        return '<span style="color:#94a3b8;">-</span>';
+      }
+      const pills = [];
+      if (r.hangLop) {
+        pills.push(`<span class="rank-pill rank-lop" title="Hạng trong lớp">Lớp: ${r.hangLop}/${r.siSoLop}</span>`);
+      }
+      if (isThpt && r.hangBanLop) {
+        pills.push(`<span class="rank-pill rank-ban-lop" title="Hạng phân ban trong lớp (${escapeHtml(r.phanBan || '')})">Ban lớp: ${r.hangBanLop}/${r.siSoBanLop}</span>`);
+      }
+      if (isThpt && r.hangBanTruong) {
+        pills.push(`<span class="rank-pill rank-ban-truong" title="Hạng phân ban toàn trường (${escapeHtml(r.phanBan || '')})">Ban trường: ${r.hangBanTruong}/${r.siSoBanTruong}</span>`);
+      } else if (!isThpt && r.hangKhoi) {
+        pills.push(`<span class="rank-pill rank-khoi" title="Hạng trong khối">Khối: ${r.hangKhoi}/${r.siSoKhoi}</span>`);
+      }
+      return compact
+        ? pills.join('<br>')
+        : pills.join('');
+    }
+
     function renderProfileData(capHoc, records, averages, activeSubjects) {
       const deskWrap = document.getElementById('scoreTableWrap');
       const mobWrap = document.getElementById('scoreMobileWrap');
@@ -2155,6 +2169,7 @@
           ${subjects.map(s => `<th>${s[1]}</th>`).join('')}
           <th>Điểm TB</th>
           <th>Chênh lệch</th>
+          <th>Xếp hạng tháng</th>
           <th>Môn cần cải thiện</th>
           <th>Môn thế mạnh</th>
           <th>Nhận xét đề xuất</th>
@@ -2168,6 +2183,7 @@
             ${cols}
             <td class="tb-cell">${fmt2(r.diemTB)}</td>
             <td>${fmtDiff(r.chenhLech)}</td>
+            <td class="rank-cell">${renderRankBadges(r, String(capHoc || '').toUpperCase() === 'THPT', true)}</td>
             <td class="text-col">${r.monCanCaiThien ? `<span class="pill-weak">${escapeHtml(r.monCanCaiThien)}</span>` : '-'}</td>
             <td class="text-col">${r.monTheManh ? `<span class="pill-strong">${escapeHtml(r.monTheManh)}</span>` : '-'}</td>
             <td class="comment-col">${escapeHtml(r.nhanXet || '-')}</td>
@@ -2182,7 +2198,7 @@
           ${avgCols}
           <td>${fmt2(averages ? averages.diemTB : null)}</td>
           <td>-</td>
-          <td colspan="3" class="text-col" style="font-weight:500;color:#475569;">Trung bình cộng các tháng đã có điểm</td>
+          <td colspan="4" class="text-col" style="font-weight:500;color:#475569;">Trung bình cộng các tháng đã có điểm (xếp hạng theo từng tháng ở trên)</td>
         </tr>
       `;
       deskWrap.innerHTML = `<table><thead>${thead}</thead><tbody>${tbody}${avgRow}</tbody></table>`;
@@ -2217,6 +2233,7 @@
               <div class="m-card-diff">${fmtDiff(r.chenhLech)}</div>
             </div>
           </div>
+          <div class="m-rank-row">${renderRankBadges(r, String(capHoc || '').toUpperCase() === 'THPT', false)}</div>
           ${renderMobileScoreGrid(subjects, r, false)}
           ${r.monTheManh ? `<div class="m-note-row"><strong class="pill-strong">Thế mạnh:</strong> ${escapeHtml(r.monTheManh)}</div>` : ''}
           ${r.monCanCaiThien ? `<div class="m-note-row"><strong class="pill-weak">Cần cải thiện:</strong> ${escapeHtml(r.monCanCaiThien)}</div>` : ''}
@@ -2389,6 +2406,7 @@
           ${subjects.map(s => `<th>${s[1]}</th>`).join('')}
           <th>ĐTB</th>
           <th>Chênh lệch</th>
+          <th>Xếp hạng</th>
           <th>Môn cần cải thiện</th>
           ${d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT' ? '<th>Định hướng ĐH (% Đạt)</th>' : ''}
           ${d.isK12 && d.dgnlSummary ? `<th>ĐGNL VACT (${escapeHtml(d.dgnlSummary.dotThi)})</th>` : ''}
@@ -2409,6 +2427,7 @@
             ${cols}
             <td class="tb-cell">${fmt2(r.diemTB)}</td>
             <td>${fmtDiff(r.chenhLech)}</td>
+            <td class="rank-cell">${renderRankBadges(r, d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT', true)}</td>
             <td class="text-col">${r.monCanCaiThien ? `<span class="pill-weak">${escapeHtml(r.monCanCaiThien)}</span>` : '-'}</td>
             ${d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT' ? `<td class="text-col">${renderUniMiniCell(r.uniBrief)}</td>` : ''}
             ${d.isK12 && d.dgnlSummary ? `<td>${r.dgnlBrief ? `<strong>${r.dgnlBrief.diemVact}</strong><div style="font-size:13px;color:#64748b;">Hạng ${r.dgnlBrief.rankKhoi} khối</div>` : '<span style="color:#94a3b8;font-size:13.5px;">Chưa ĐK</span>'}</td>` : ''}
@@ -2424,7 +2443,7 @@
           <td colspan="2">TRUNG BÌNH LỚP ${escapeHtml(d.classInfo.lop)}</td>
           ${avgCols}
           <td>${fmt2(avg.diemTB)}</td>
-          <td colspan="${(d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT' ? 4 : 3) + (d.isK12 && d.dgnlSummary ? 1 : 0)}" class="left">Tổng số: ${rows.length} học sinh</td>
+          <td colspan="${(d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT' ? 5 : 4) + (d.isK12 && d.dgnlSummary ? 1 : 0)}" class="left">Tổng số: ${rows.length} học sinh</td>
         </tr>
       `;
       deskWrap.innerHTML = `<table><thead>${thead}</thead><tbody>${tbody}${avgRow}</tbody></table>`;
@@ -2462,6 +2481,7 @@
                 <div class="m-card-diff">${fmtDiff(r.chenhLech)}</div>
               </div>
             </div>
+            <div class="m-rank-row">${renderRankBadges(r, d.classInfo && String(d.classInfo.capHoc || '').toUpperCase() === 'THPT', false)}</div>
             ${renderMobileScoreGrid(subjects, r, false)}
             ${r.monCanCaiThien ? `<div class="m-note-row"><strong class="pill-weak">Cần cải thiện:</strong> ${escapeHtml(r.monCanCaiThien)}</div>` : ''}
             ${r.uniBrief ? `<div class="m-note-row"><strong>ĐH:</strong> ${escapeHtml(r.uniBrief.truong)} – ${escapeHtml(r.uniBrief.nganh)} ${r.uniBrief.completionPct !== null ? `<span class="tier-badge tier-${r.uniBrief.tierCode}" style="margin-left:4px;">${r.uniBrief.completionPct}%</span>` : ''}</div>` : ''}
